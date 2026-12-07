@@ -1,61 +1,113 @@
 "use client";
-import { FormEvent } from "react";
-import { waLink } from "@/lib/site";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SITE, waLink } from "@/lib/site";
+import Words from "./Words";
 import { WaIcon } from "./icons";
 
+const EQUIP = ["Dental chair", "Autoclave", "Compressor / suction", "X-ray / RVG", "Handpiece", "Other"];
+const URGENCY = [
+  { id: "urgent", label: "Urgent", sub: "Clinic stopped" },
+  { id: "soon", label: "Soon", sub: "Within 2 days" },
+  { id: "routine", label: "Routine", sub: "Maintenance / AMC" },
+];
+const OFFER = [
+  { t: "Breakdown repairs", d: "A technician visit when equipment stops working." },
+  { t: "Preventive maintenance", d: "Scheduled checks that keep equipment running." },
+  { t: "Annual Maintenance Contracts", d: "One plan that covers regular service through the year." },
+];
+
+/** Service & AMC: a dark service desk with a ticket-style request that goes out on WhatsApp. */
 export default function Service() {
+  const root = useRef<HTMLElement>(null);
+  const [equip, setEquip] = useState(EQUIP[0]);
+  const [urg, setUrg] = useState(URGENCY[1].id);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const el = root.current!;
+    const q = gsap.utils.selector(el);
+    const ctx = gsap.context(() => {
+      gsap.set(q(".sd-head .wi"), { yPercent: 130 });
+      gsap.timeline({ scrollTrigger: { trigger: el, start: "top 70%" } })
+        .fromTo(q(".sd-box"), { clipPath: "inset(6% 4% 6% 4% round 40px)" }, { clipPath: "inset(0% 0% 0% 0% round 40px)", duration: 1.2, ease: "expo.out" })
+        .to(q(".sd-head .wi"), { yPercent: 0, duration: 1.1, stagger: 0.05, ease: "expo.out" }, 0.2)
+        .fromTo(q(".sd-status, .sd-head p, .sd-offer li"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.07 }, 0.4)
+        .fromTo(q(".sd-ticket"), { y: 60, rotation: 3, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: 1.2, ease: "expo.out" }, 0.3);
+    }, el);
+    return () => ctx.revert();
+  }, []);
+
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const u = URGENCY.find((x) => x.id === urg)!;
     const msg = [
       "🔧 Service request — Provident",
       `Name: ${f.get("name")}`,
       `Clinic & place: ${f.get("clinic")}`,
       `Phone: ${f.get("phone")}`,
-      `Equipment: ${f.get("equip")}`,
-      `Urgency: ${f.get("urgency")}`,
-      `Problem: ${f.get("problem")}`,
+      `Equipment: ${equip}`,
+      `Urgency: ${u.label} (${u.sub})`,
+      `Problem: ${f.get("problem") || "-"}`,
     ].join("\n");
     window.open(waLink(msg), "_blank", "noopener");
   };
 
   return (
-    <section className="service" id="service">
+    <section className="sd" id="service" ref={root} aria-labelledby="sd-title">
       <div className="wrap">
-        <div className="sv-box rv">
-          <div style={{ position: "relative", zIndex: 1 }}>
-            <span className="eyebrow">Service & AMC</span>
-            <h2 className="h2">Machine down?<br />We&apos;re on it.</h2>
-            <p className="lead">
-              Book a technician in under a minute. Breakdown repairs, preventive maintenance and Annual Maintenance Contracts for chairs, autoclaves, compressors and imaging units.
-            </p>
-            <div className="sv-feats">
-              <div><b>Genuine</b>spares</div>
-              <div><b>Trained</b>technicians</div>
-              <div><b>AMC</b>plans</div>
+        <div className="sd-box">
+          <div className="sd-left">
+            <span className="sd-status"><i aria-hidden="true" />Service desk · {SITE.hours}</span>
+            <div className="sd-head">
+              <h2 id="sd-title"><Words text="Machine down? | We're *on it.*" /></h2>
+              <p>Book a technician in under a minute. Tell us what stopped and we&apos;ll call you back to plan the visit.</p>
             </div>
+            <ul className="sd-offer">
+              {OFFER.map((o, i) => (
+                <li key={o.t}><b>{String(i + 1).padStart(2, "0")}</b><div><strong>{o.t}</strong><span>{o.d}</span></div></li>
+              ))}
+            </ul>
+            <p className="sd-for">For chairs, autoclaves, compressors, imaging units and more.</p>
           </div>
-          <form className="sv-form" onSubmit={submit}>
-            <div className="row">
-              <label>Your name<input name="name" required placeholder="Dr. ..." /></label>
-              <label>Phone<input name="phone" required type="tel" inputMode="tel" pattern="[0-9+\s]{10,14}" placeholder="10-digit mobile" /></label>
+
+          <form className="sd-ticket" onSubmit={submit}>
+            <div className="sd-t-head">
+              <span>Service request</span>
+              <b>Goes straight to our WhatsApp</b>
+            </div>
+
+            <fieldset>
+              <legend>What needs attention?</legend>
+              <div className="sd-chips">
+                {EQUIP.map((x) => (
+                  <button key={x} type="button" aria-pressed={equip === x} onClick={() => setEquip(x)}>{x}</button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>How urgent?</legend>
+              <div className="sd-urg">
+                {URGENCY.map((u) => (
+                  <button key={u.id} type="button" data-u={u.id} aria-pressed={urg === u.id} onClick={() => setUrg(u.id)}>
+                    <i aria-hidden="true" /><b>{u.label}</b><small>{u.sub}</small>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="sd-perf" aria-hidden="true" />
+
+            <div className="sd-row">
+              <label>Your name<input name="name" required placeholder="Dr. …" autoComplete="name" /></label>
+              <label>Phone<input name="phone" required type="tel" inputMode="tel" pattern="[0-9+\s]{10,14}" placeholder="10-digit mobile" autoComplete="tel" /></label>
             </div>
             <label>Clinic name & place<input name="clinic" required placeholder="e.g. Smile Care, Cherthala" /></label>
-            <div className="row">
-              <label>Equipment
-                <select name="equip" defaultValue="Dental chair">
-                  <option>Dental chair</option><option>Autoclave</option><option>Compressor / suction</option>
-                  <option>X-ray / RVG</option><option>Handpiece</option><option>Other</option>
-                </select>
-              </label>
-              <label>Urgency
-                <select name="urgency" defaultValue="Within 2 days">
-                  <option>Urgent — clinic stopped</option><option>Within 2 days</option><option>Routine / AMC</option>
-                </select>
-              </label>
-            </div>
-            <label>What&apos;s the problem?<textarea name="problem" rows={3} placeholder="Briefly describe the issue" /></label>
-            <button className="btn btn-wa" type="submit"><WaIcon /> Book technician on WhatsApp</button>
+            <label>What&apos;s the problem? <em>(optional)</em><textarea name="problem" rows={2} placeholder="Briefly describe the issue" /></label>
+            <button className="btn btn-wa sd-send" type="submit"><WaIcon /> Book technician on WhatsApp</button>
           </form>
         </div>
       </div>

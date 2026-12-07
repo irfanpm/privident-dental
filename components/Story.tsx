@@ -263,7 +263,7 @@ export default function Story() {
                 <ul className="ps-feat">{first.items[0].features.map((f) => <li key={f}>{f}</li>)}</ul>
                 <div className="ps-actions">
                   <a className="btn btn-primary ps-ask" href={enquire(first.items[0].name)} target="_blank" rel="noopener"><WaIcon /> Ask price</a>
-                  <a className="ps-link" href="#products"><span className="ps-more">See all products</span> <Arrow size={14} /></a>
+                  <a className="ps-link" href="#products" data-open-catalog=""><span className="ps-more">See all products</span> <Arrow size={14} /></a>
                 </div>
               </div>
               <div className="ps-bar" aria-hidden="true"><i /></div>

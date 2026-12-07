@@ -128,10 +128,10 @@ export const INSTALLS = [
 ];
 
 export const PROCESS = [
-  { n: "01", title: "Consult & plan", text: "We visit your space, understand your practice and plan the layout, plumbing, power and air lines." },
-  { n: "02", title: "Tailored proposal", text: "A clear equipment list and quote that fits your budget — no surprises later." },
-  { n: "03", title: "Deliver & install", text: "Our certified technicians deliver, install and test every unit in your clinic." },
-  { n: "04", title: "Train & support", text: "Hands-on training for you and your team, then warranty, AMC and quick service calls." },
+  { n: "01", title: "Consult & plan", text: "We visit your space, understand your practice and plan the layout, plumbing, power and air lines.", gets: ["Site visit", "Layout plan", "Equipment advice"] },
+  { n: "02", title: "Tailored proposal", text: "A clear equipment list and quote that fits your budget — no surprises later.", gets: ["Itemised quote", "Package options", "Brand choices"] },
+  { n: "03", title: "Deliver & install", text: "Our technicians deliver, install and test every unit in your clinic.", gets: ["Delivery", "Installation", "Testing on site"] },
+  { n: "04", title: "Train & support", text: "Hands-on training for you and your team, then warranty, AMC and quick service calls.", gets: ["Staff training", "Warranty support", "AMC & service"] },
 ];
 
 export const FAQ = [
