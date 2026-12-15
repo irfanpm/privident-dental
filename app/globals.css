@@ -886,7 +886,8 @@ section { position: relative; }
   linear-gradient(90deg, rgba(4,18,15,.88) 0%, rgba(4,18,15,.6) 28%, rgba(4,18,15,.08) 52%, rgba(4,18,15,0) 64%),
   linear-gradient(0deg, rgba(4,18,15,.85) 0%, rgba(4,18,15,0) 34%),
   linear-gradient(180deg, rgba(4,18,15,.7) 0%, rgba(4,18,15,0) 26%); }
-.sr-top { position: absolute; z-index: 5; top: 96px; left: 0; right: 0; display: flex; justify-content: center; padding: 0 20px; }
+html.sr-on .nav .nav-inner { transform: translateY(-130%); }
+.sr-top { position: absolute; z-index: 5; top: 28px; left: 0; right: 0; display: flex; justify-content: center; padding: 0 20px; }
 .sr-skip { position: absolute; right: max(24px, calc((100vw - 1240px) / 2)); top: 100%; margin-top: 12px; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(6,24,21,.45); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); font: 500 12px/1 var(--font-body); color: rgba(255,255,255,.8); cursor: pointer; transition: background .3s, color .3s; }
 .sr-skip:hover { background: #fff; color: var(--ink); }
 .sr-tabs { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(6,24,21,.55); backdrop-filter: blur(14px) saturate(140%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); overflow-x: auto; scrollbar-width: none; max-width: 100%; }
@@ -941,9 +942,9 @@ section { position: relative; }
   .sr { padding-top: 80px; }
   .sr-intro { grid-template-columns: 1fr; margin-bottom: 28px; }
   /* phone: photo and text never overlap: photo card on top, text below it, list at the bottom */
-  .sr-shot { top: 128px; left: 12px; right: 12px; bottom: 48svh; border-radius: 20px; }
+  .sr-shot { top: 72px; left: 12px; right: 12px; bottom: 48svh; border-radius: 20px; }
   .sr-shade { background: linear-gradient(180deg, rgba(4,18,15,.75) 0%, rgba(4,18,15,0) 120px); }
-  .sr-top { top: 76px; justify-content: flex-start; padding: 0 12px; }
+  .sr-top { top: 20px; justify-content: flex-start; padding: 0 12px; }
   .sr-skip { display: none; }
   .sr-panel { left: 18px; right: 18px; width: auto; top: calc(52svh + 14px); bottom: auto; }
   .sr-kick { font-size: 10.5px; letter-spacing: .18em; }

@@ -160,7 +160,8 @@ export default function Story() {
     const st = ScrollTrigger.create({
       trigger: q(".sr-pin")[0], start: "top top", end: () => "+=" + window.innerHeight * STEP * (CHAPTERS.length - 1 + 0.6),
       pin: true, anticipatePin: 1,
-      onToggle: (s) => { active = s.isActive; restart(); },
+      // while the showroom is on screen the site nav steps aside, so it never sits on top of the category tabs
+      onToggle: (s) => { active = s.isActive; document.documentElement.classList.toggle("sr-on", s.isActive); restart(); },
       onUpdate: (s) => {
         const c = Math.min(CHAPTERS.length - 1, Math.floor(s.progress * (CHAPTERS.length - 1 + 0.6) / 1));
         if (c !== cur.c) show(c, sel[c]); else hold(); // still scrolling: hold auto-play
@@ -206,7 +207,7 @@ export default function Story() {
     }, el);
 
     return () => {
-      clearTimeout(timer); clearTimeout(holdT); st.kill(); ctx.revert(); ro.disconnect();
+      clearTimeout(timer); clearTimeout(holdT); st.kill(); document.documentElement.classList.remove("sr-on"); ctx.revert(); ro.disconnect();
       el.removeEventListener("click", onClick);
       delete (window as any).__storyGo;
     };
