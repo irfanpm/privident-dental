@@ -156,7 +156,7 @@ Numbers count up and tiles reveal with a clip-path. Hover effects live inside `@
 
 ### 5.4 Products: `Story.tsx` (`#story`), cinematic showroom (Dec 2026 redesign)
 - Intro "Step into the *showroom.*", then a **full-screen pinned stage** (CSS prefix `sr-`; ⚠️ not `cs-`, that prefix belongs to the Planner). As it arrives it grows from an inset rounded card to full bleed.
-- **One scroll step per category** (`STEP` = 0.6 screen each, about 4.6 screens total). Inside a category, products change by the bottom **dock** (clinic-photo thumbnails), the ‹ › arrows, or **auto-play every 5s** (paused while hovering the text/dock; progress line on the active thumb).
+- **One scroll step per category** (`STEP` = 0.6 screen each, about 4.6 screens total). Inside a category, products change by the bottom **dock** (numbered list with a close-up crop of each product + its name), the ‹ / "Next: <name> ›" buttons, or **auto-play every 6s** (held while the visitor is still scrolling or hovering the text/dock; progress line on the active item). A "Skip ↓" button jumps past the section.
 - Each change is a **cinematic wipe** (`clip-path` curtain) with a slow push-in on the new photo; the title rolls through a word mask.
 - Overlay: category tabs (glass pill, click = jump via `window.__storyGo(c,p)`), kicker "02 — ENDODONTICS", huge product name, place, features, "Ask price" (WhatsApp), "All 28 products" (opens catalogue), bottom progress rail.
 - Crop: `deskPos()` / `phonePos()` turn shots.ts `pos` into object-positions for the wide screen and for tall phones.

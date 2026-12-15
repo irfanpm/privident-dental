@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CATEGORIES, PRODUCTS, productsIn } from "@/lib/products";
@@ -15,16 +15,17 @@ const enquire = (name: string) => waLink(`Hi Provident, please share price and d
 const CHAPTERS = CATEGORIES.map((c) => ({ ...c, items: productsIn(c.id) }));
 /** scroll length per category, in screen heights */
 const STEP = 0.6;
-const AUTO_MS = 5000;
+const AUTO_MS = 6000;
 
 /** where the product sits across the photo (0–1), from the crop tuned in shots.ts */
 const productX = (pos?: string) => (pos ? 0.45 + 0.31 * (parseFloat(pos) / 100) : 0.5);
-/** crop for a tall phone screen: centre on the product */
-const phonePos = (pos?: string) => {
-  const p = productX(pos), f = 0.3;
-  return `${Math.round(Math.max(0, Math.min(1, (p - f / 2) / (1 - f))) * 100)}% 50%`;
+/** a square close-up on the product, cut from its clinic photo (for the dock) */
+const closeUp = (pos?: string): CSSProperties => {
+  const p = productX(pos), f = 0.5625;
+  const x = Math.max(0, Math.min(1, (p - f / 2) / (1 - f)));
+  const on = (p - (1 - f) * x) / f;
+  return { objectPosition: `${(x * 100).toFixed(1)}% 55%`, transformOrigin: `${(on * 100).toFixed(1)}% 58%` };
 };
-const deskPos = (pos?: string) => `${Math.round(Math.max(0, Math.min(1, (productX(pos) - 0.38) / 0.4)) * 100)}% 50%`;
 
 /** Products: a cinematic full-screen showroom. Each category is one scroll step; products inside it
     change with a wipe (dock, arrows, or auto-play). */
@@ -46,11 +47,41 @@ export default function Story() {
     const feats = q(".sr-feats")[0] as HTMLElement;
     const ask = q(".sr-ask")[0] as HTMLAnchorElement;
     const count = q(".sr-count")[0] as HTMLElement;
+    const nextBtn = q(".sr-next")[0] as HTMLButtonElement;
+    const nextName = q(".sr-next b")[0] as HTMLElement;
     const place = q(".sr-place")[0] as HTMLElement;
     const textBits = q(".sr-feats, .sr-place, .sr-acts");
     let cur = { c: -1, p: -1 };
 
     gsap.set(shots, { autoAlpha: 0 });
+
+    // keep each product in view at any screen size: work out the crop from the stage's shape,
+    // aiming the product at the free space right of the text (or the middle on phones)
+    const panel = q(".sr-panel")[0] as HTMLElement;
+    const IMG_AR = 1920 / 1080;
+    const fit = () => {
+      const W = shots[0].clientWidth, H = shots[0].clientHeight;
+      if (!W || !H) return;
+      const phone = W <= 900;
+      const pr = panel.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      const free = (pr.right - sr.left) / W;
+      const aim = phone ? 0.5 : Math.min(0.78, Math.max(0.55, (free + 1) / 2));
+      const f = Math.min(1, (W / H) / IMG_AR); // share of the photo's width that is visible
+      shots.forEach((sh) => {
+        const img = sh.querySelector("img") as HTMLImageElement;
+        if (img.classList.contains("is-cut")) return;
+        const p = Number(sh.dataset.p);
+        const x = f >= 1 ? 0.5 : Math.max(0, Math.min(1, (p - aim * f) / (1 - f)));
+        // wider than the photo (big monitors): the top/bottom get cropped instead, keep a bit more of the top
+        img.style.objectPosition = `${(x * 100).toFixed(1)}% ${f >= 1 ? 35 : 55}%`;
+        // zoom around where the product actually lands on screen
+        const onScreen = f >= 1 ? p : (p - (1 - f) * x) / f;
+        img.style.transformOrigin = `${(onScreen * 100).toFixed(1)}% 55%`;
+      });
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(stage);
 
     const show = (c: number, p: number) => {
       if (c === cur.c && p === cur.p) return;
@@ -74,7 +105,7 @@ export default function Story() {
         gsap.set(next, { clipPath: "inset(0% 0% 0% 0%)" });
         if (prev) gsap.set(prev, { autoAlpha: 0 });
       }
-      if (D) gsap.fromTo(img, { scale: 1.18, xPercent: 4 * dir }, { scale: 1.02, xPercent: 0, duration: 7, ease: "power2.out" });
+      if (D) gsap.fromTo(img, { scale: 1.1, xPercent: 2 * dir }, { scale: 1.01, xPercent: 0, duration: 7, ease: "power2.out" });
 
       // text: title rolls through its mask, the rest fades
       gsap.timeline()
@@ -85,6 +116,8 @@ export default function Story() {
           feats.replaceChildren(...item.features.map((f) => { const li = document.createElement("li"); li.textContent = f; return li; }));
           ask.href = enquire(item.name);
           count.textContent = `${pad2(p + 1)} / ${pad2(ch.items.length)}`;
+          nextName.textContent = ch.items[(p + 1) % ch.items.length].name;
+          nextBtn.hidden = ch.items.length < 2;
           place.textContent = SHOTS[item.id]?.place ? `In a clinic · ${SHOTS[item.id].place}` : "";
           if (newCat) { kNum.textContent = pad2(c + 1); kName.textContent = ch.name; }
         })
@@ -115,6 +148,14 @@ export default function Story() {
       }, AUTO_MS);
     };
 
+    // while the visitor keeps scrolling inside a category, pause auto-play; resume shortly after
+    let holdT = 0;
+    const hold = () => {
+      clearTimeout(timer); clearTimeout(holdT);
+      stage.classList.remove("playing");
+      holdT = window.setTimeout(restart, 1200);
+    };
+
     show(0, 0);
     const st = ScrollTrigger.create({
       trigger: q(".sr-pin")[0], start: "top top", end: () => "+=" + window.innerHeight * STEP * (CHAPTERS.length - 1 + 0.6),
@@ -122,7 +163,7 @@ export default function Story() {
       onToggle: (s) => { active = s.isActive; restart(); },
       onUpdate: (s) => {
         const c = Math.min(CHAPTERS.length - 1, Math.floor(s.progress * (CHAPTERS.length - 1 + 0.6) / 1));
-        if (c !== cur.c) show(c, sel[c]);
+        if (c !== cur.c) show(c, sel[c]); else hold(); // still scrolling: hold auto-play
         stage.style.setProperty("--sp", s.progress.toFixed(4));
       },
     });
@@ -140,6 +181,11 @@ export default function Story() {
       const t = e.target as HTMLElement;
       const step = t.closest("[data-step]") as HTMLElement | null;
       if (step && cur.c >= 0) { const n = CHAPTERS[cur.c].items.length; sel[cur.c] = (cur.p + Number(step.dataset.step) + n) % n; show(cur.c, sel[cur.c]); return; }
+      if (t.closest("[data-skip]")) {
+        const l = (window as any).__lenis, y = st.end + 2;
+        if (l) l.scrollTo(y, { duration: 1.2 }); else window.scrollTo({ top: y, behavior: "smooth" });
+        return;
+      }
       const g = t.closest("[data-go]") as HTMLElement | null;
       if (g) { const [c, p] = g.dataset.go!.split("-").map(Number); go(c, p ?? 0); }
     };
@@ -160,7 +206,7 @@ export default function Story() {
     }, el);
 
     return () => {
-      clearTimeout(timer); st.kill(); ctx.revert();
+      clearTimeout(timer); clearTimeout(holdT); st.kill(); ctx.revert(); ro.disconnect();
       el.removeEventListener("click", onClick);
       delete (window as any).__storyGo;
     };
@@ -181,7 +227,7 @@ export default function Story() {
             const s = SHOTS[p.id];
             return (
               <figure key={p.id} className="sr-shot" data-k={`${ci}-${pi}`}
-                style={{ ["--dpos" as string]: deskPos(s?.pos), ["--mpos" as string]: phonePos(s?.pos) }}>
+                data-p={productX(s?.pos).toFixed(3)}>
                 <img src={s?.clinic ?? `/p-square/${p.id}.webp`} alt={`${p.name}${s?.clinic ? " in a dental clinic" : ""}`}
                   className={s?.clinic ? "" : "is-cut"} loading={ci === 0 && pi === 0 ? "eager" : "lazy"} />
               </figure>
@@ -190,6 +236,7 @@ export default function Story() {
           <div className="sr-shade" aria-hidden="true" />
 
           <div className="sr-top">
+            <button type="button" className="sr-skip" data-skip="">Skip ↓</button>
             <div className="sr-tabs" role="tablist" aria-label="Product categories">
               {CHAPTERS.map((c, ci) => <button key={c.id} type="button" data-go={`${ci}-0`} className={ci === 0 ? "on" : ""}><i>{pad2(ci + 1)}</i>{c.name}</button>)}
             </div>
@@ -208,16 +255,16 @@ export default function Story() {
 
           <div className="sr-docks">
             <div className="sr-nav">
-              <button type="button" data-step="-1" aria-label="Previous product">‹</button>
               <span className="sr-count">01 / {pad2(first.items.length)}</span>
-              <button type="button" data-step="1" aria-label="Next product">›</button>
+              <button type="button" data-step="-1" aria-label="Previous product">‹</button>
+              <button type="button" className="sr-next" data-step="1"><small>Next</small><b>{first.items[1]?.name ?? first.items[0].name}</b><span aria-hidden="true">›</span></button>
             </div>
             {CHAPTERS.map((c, ci) => (
-              <div key={c.id} className={`sr-dock${ci === 0 ? " on" : ""}`} aria-label={`${c.name} products`}>
+              <div key={c.id} className={`sr-dock${ci === 0 ? " on" : ""}`} aria-label={`${c.name} products`} data-label={`${c.items.length} ${c.items.length === 1 ? "product" : "products"} in ${c.name}`}>
                 {c.items.map((p, pi) => (
                   <button key={p.id} type="button" data-go={`${ci}-${pi}`} className={ci === 0 && pi === 0 ? "on" : ""} title={p.name}>
-                    <img src={SHOTS[p.id]?.clinic ?? `/p-square/${p.id}.webp`} alt="" loading="lazy" style={{ objectPosition: deskPos(SHOTS[p.id]?.pos) }} />
-                    <span>{p.name}</span><i aria-hidden="true" />
+                    <em><img src={SHOTS[p.id]?.clinic ?? `/p-square/${p.id}.webp`} alt="" loading="lazy" style={SHOTS[p.id]?.clinic ? closeUp(SHOTS[p.id].pos) : undefined} /></em>
+                    <span><small>{pad2(pi + 1)}</small>{p.name}</span><i aria-hidden="true" />
                   </button>
                 ))}
               </div>
