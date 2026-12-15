@@ -2,31 +2,32 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { CATEGORIES, productsIn } from "@/lib/products";
+import { CATEGORIES, PRODUCTS, productsIn } from "@/lib/products";
 import { waLink } from "@/lib/site";
-import { Arrow, WaIcon } from "./icons";
 import { SHOTS } from "@/lib/shots";
+import { Arrow, WaIcon } from "./icons";
 import Words from "./Words";
 
 /* eslint-disable @next/next/no-img-element */
 
-/** Products shown per chapter. Anything beyond this lives in the catalogue,
-    so the story stays the same length however many products are added. */
-const STORY_MAX = 5;
-
-const CHAPTERS = CATEGORIES.map((c) => {
-  const all = productsIn(c.id);
-  return { ...c, total: all.length, items: all.slice(0, STORY_MAX) };
-});
-// one scroll step per category (in viewport heights); products inside a category
-// change by tap / auto-play, so the section stays short however many products there are
-const WEIGHTS = CHAPTERS.map(() => 0.55);
-const TOTAL = WEIGHTS.reduce((a, b) => a + b, 0);
-const STARTS = WEIGHTS.map((_, i) => WEIGHTS.slice(0, i).reduce((a, b) => a + b, 0) / TOTAL);
 const pad2 = (n: number) => String(n).padStart(2, "0");
 const enquire = (name: string) => waLink(`Hi Provident, please share price and details for: ${name}`);
+const CHAPTERS = CATEGORIES.map((c) => ({ ...c, items: productsIn(c.id) }));
+/** scroll length per category, in screen heights */
+const STEP = 0.6;
+const AUTO_MS = 5000;
 
-/** Products: a chapter index on the left, one product at a time on the stage. */
+/** where the product sits across the photo (0–1), from the crop tuned in shots.ts */
+const productX = (pos?: string) => (pos ? 0.45 + 0.31 * (parseFloat(pos) / 100) : 0.5);
+/** crop for a tall phone screen: centre on the product */
+const phonePos = (pos?: string) => {
+  const p = productX(pos), f = 0.3;
+  return `${Math.round(Math.max(0, Math.min(1, (p - f / 2) / (1 - f))) * 100)}% 50%`;
+};
+const deskPos = (pos?: string) => `${Math.round(Math.max(0, Math.min(1, (productX(pos) - 0.38) / 0.4)) * 100)}% 50%`;
+
+/** Products: a cinematic full-screen showroom. Each category is one scroll step; products inside it
+    change with a wipe (dock, arrows, or auto-play). */
 export default function Story() {
   const root = useRef<HTMLElement>(null);
 
@@ -35,275 +36,195 @@ export default function Story() {
     const el = root.current!;
     const q = gsap.utils.selector(el);
     const D = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
-
-    const shots = q(".ps-shot") as HTMLElement[];
-    const cats = q(".ps-index > li") as HTMLElement[];
-    const chips = q(".ps-chips button") as HTMLElement[];
-    const name = q(".ps-name .wi")[0] as HTMLElement;
-    const feat = q(".ps-feat")[0] as HTMLElement;
-    const catLabel = q(".ps-cat b")[0] as HTMLElement;
-    const catName = q(".ps-cat span")[0] as HTMLElement;
-    const count = q(".ps-count")[0] as HTMLElement;
-    const ask = q(".ps-ask")[0] as HTMLAnchorElement;
-    const more = q(".ps-more")[0] as HTMLElement;
-    const card = q(".ps-card")[0] as HTMLElement;
-    const mark = q(".ps-mark .wi")[0] as HTMLElement;
-    const blurb = q(".ps-blurb")[0] as HTMLElement;
-    const thumbSets = q(".ps-thumbs") as HTMLElement[];
-    const stage = q(".ps-stage")[0] as HTMLElement;
+    const shots = q(".sr-shot") as HTMLElement[];
+    const docks = q(".sr-dock") as HTMLElement[];
+    const tabs = q(".sr-tabs button") as HTMLElement[];
+    const stage = q(".sr-stage")[0] as HTMLElement;
+    const kNum = q(".sr-kick b")[0] as HTMLElement;
+    const kName = q(".sr-kick span")[0] as HTMLElement;
+    const title = q(".sr-title .wi")[0] as HTMLElement;
+    const feats = q(".sr-feats")[0] as HTMLElement;
+    const ask = q(".sr-ask")[0] as HTMLAnchorElement;
+    const count = q(".sr-count")[0] as HTMLElement;
+    const place = q(".sr-place")[0] as HTMLElement;
+    const textBits = q(".sr-feats, .sr-place, .sr-acts");
     let cur = { c: -1, p: -1 };
-    // the in-clinic photo is the main view; "Product" shows the product on its own
-    let viewClinic = true;
 
     gsap.set(shots, { autoAlpha: 0 });
 
     const show = (c: number, p: number) => {
       if (c === cur.c && p === cur.p) return;
       const dir = c > cur.c || (c === cur.c && p > cur.p) ? 1 : -1;
-      const ch = CHAPTERS[c];
-      const item = ch.items[p];
-      card.classList.toggle("has-photo", !!SHOTS[item.id]);
-      card.classList.toggle("has-clinic", !!SHOTS[item.id]?.clinic);
-      card.classList.toggle("view-clinic", viewClinic && !!SHOTS[item.id]?.clinic);
+      const ch = CHAPTERS[c], item = ch.items[p];
       const prev = shots.find((s) => s.dataset.k === `${cur.c}-${cur.p}`);
       const next = shots.find((s) => s.dataset.k === `${c}-${p}`)!;
+      const img = next.querySelector("img")!;
+      const newCat = c !== cur.c;
 
-      // image: only the outgoing and incoming product are ever visible, never a stack
-      gsap.killTweensOf(shots);
-      shots.forEach((s) => { if (s !== prev && s !== next) gsap.set(s, { autoAlpha: 0 }); });
-      prev?.classList.remove("is-on");
-      next.classList.add("is-on");
-      if (prev) gsap.to(prev, { autoAlpha: 0, y: -40 * dir, scale: 0.96, duration: 0.28 * D, ease: "power2.in" });
-      gsap.fromTo(next, { autoAlpha: 0, y: 60 * dir, scale: 0.94 },
-        { autoAlpha: 1, y: 0, scale: 1, duration: 0.9 * D, delay: prev ? 0.16 * D : 0, ease: "expo.out" });
+      // cinematic wipe: the new photo opens like a curtain over the old one, then settles
+      gsap.killTweensOf([...shots, ...shots.map((s) => s.querySelector("img"))]);
+      shots.forEach((s) => { if (s !== prev && s !== next) gsap.set(s, { autoAlpha: 0, zIndex: 0 }); });
+      if (prev) gsap.set(prev, { zIndex: 1 });
+      gsap.set(next, { zIndex: 2, autoAlpha: 1 });
+      if (prev && D) {
+        gsap.fromTo(next, { clipPath: dir > 0 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 1.15, ease: "expo.inOut", onComplete: () => { gsap.set(prev, { autoAlpha: 0 }); } });
+        gsap.to(prev.querySelector("img"), { xPercent: -6 * dir, scale: 1.04, duration: 1.15, ease: "expo.inOut" });
+      } else {
+        gsap.set(next, { clipPath: "inset(0% 0% 0% 0%)" });
+        if (prev) gsap.set(prev, { autoAlpha: 0 });
+      }
+      if (D) gsap.fromTo(img, { scale: 1.18, xPercent: 4 * dir }, { scale: 1.02, xPercent: 0, duration: 7, ease: "power2.out" });
 
-      // product name rolls through its mask, features fade
+      // text: title rolls through its mask, the rest fades
       gsap.timeline()
-        .to(name, { yPercent: -120 * dir, duration: 0.22 * D, ease: "power2.in" })
-        .to(feat, { opacity: 0, duration: 0.18 * D }, 0)
+        .to(title, { yPercent: -115, duration: 0.32 * D, ease: "power3.in" })
+        .to(textBits, { opacity: 0, y: -8, duration: 0.25 * D }, 0)
         .add(() => {
-          name.textContent = item.name;
-          feat.replaceChildren(...item.features.map((f) => { const li = document.createElement("li"); li.textContent = f; return li; }));
+          title.textContent = item.name;
+          feats.replaceChildren(...item.features.map((f) => { const li = document.createElement("li"); li.textContent = f; return li; }));
           ask.href = enquire(item.name);
           count.textContent = `${pad2(p + 1)} / ${pad2(ch.items.length)}`;
+          place.textContent = SHOTS[item.id]?.place ? `In a clinic · ${SHOTS[item.id].place}` : "";
+          if (newCat) { kNum.textContent = pad2(c + 1); kName.textContent = ch.name; }
         })
-        .fromTo(name, { yPercent: 120 * dir }, { yPercent: 0, duration: 0.7 * D, ease: "expo.out" })
-        .to(feat, { opacity: 1, duration: 0.5 * D }, "<0.1");
+        .fromTo(title, { yPercent: 115 }, { yPercent: 0, duration: 0.9 * D, ease: "expo.out" })
+        .fromTo(textBits, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7 * D, stagger: 0.06 }, "<0.15");
 
-      if (c !== cur.c) {
-        catLabel.textContent = pad2(c + 1);
-        catName.textContent = ch.name;
-        more.textContent = ch.total > ch.items.length ? `All ${ch.total} ${ch.name.toLowerCase()}` : "See all products";
-        gsap.to(card, { "--tone": ch.tone, duration: 0.8 * D } as gsap.TweenVars);
-        cats.forEach((li, i) => li.classList.toggle("on", i === c));
-        thumbSets.forEach((t, i) => t.classList.toggle("on", i === c));
-        gsap.timeline()
-          .to([mark, blurb], { yPercent: -110 * dir, opacity: 0, duration: 0.25 * D, ease: "power2.in" })
-          .add(() => { mark.textContent = ch.name.split(" ")[0]; blurb.textContent = ch.blurb; })
-          .fromTo([mark, blurb], { yPercent: 110 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.9 * D, ease: "expo.out", stagger: 0.06 });
-        chips.forEach((b, i) => {
-          b.classList.toggle("on", i === c);
-          // scroll only the chip row sideways (scrollIntoView would also move the page)
-          const row = b.parentElement!;
-          if (i === c && row.offsetParent) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
-        });
-      }
-      cats[c].querySelectorAll(".ps-sub li").forEach((li, i) => li.classList.toggle("on", i === p));
-      thumbSets[c].querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === p));
+      tabs.forEach((b, i) => b.classList.toggle("on", i === c));
+      docks.forEach((d, i) => d.classList.toggle("on", i === c));
+      docks[c].querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === p));
+      const row = q(".sr-tabs")[0] as HTMLElement;
+      if (c !== cur.c && row.scrollWidth > row.clientWidth) row.scrollTo({ left: tabs[c].offsetLeft - 16, behavior: "smooth" });
       cur = { c, p };
+      restart();
     };
 
-    const sel = CHAPTERS.map(() => 0); // product picked in each category
-    const chapterAt = (prog: number) => {
-      let c = 0;
-      for (let i = 0; i < STARTS.length; i++) if (prog >= STARTS[i] - 1e-6) c = i;
-      return c;
-    };
-
-    // auto-play through the products of the current category while the section is on screen
+    // auto-play through the products of the current category while the stage is pinned
+    const sel = CHAPTERS.map(() => 0);
     let timer = 0, active = false, hover = false;
     const restart = () => {
-      clearInterval(timer);
-      card.classList.remove("playing");
-      if (!active || !D) return;
-      card.classList.remove("playing"); void card.offsetWidth; card.classList.add("playing");
-      timer = window.setInterval(() => {
-        if (hover || cur.c < 0) return;
-        const c = cur.c, n = CHAPTERS[c].items.length;
-        if (n < 2) return;
-        sel[c] = (cur.p + 1) % n; show(c, sel[c]);
-        card.classList.remove("playing"); void card.offsetWidth; card.classList.add("playing");
-      }, 3800);
+      clearTimeout(timer);
+      stage.classList.remove("playing"); void stage.offsetWidth;
+      if (!active || !D || cur.c < 0 || CHAPTERS[cur.c].items.length < 2) return;
+      stage.classList.add("playing");
+      timer = window.setTimeout(() => {
+        if (hover) { restart(); return; }
+        const n = CHAPTERS[cur.c].items.length;
+        sel[cur.c] = (cur.p + 1) % n; show(cur.c, sel[cur.c]);
+      }, AUTO_MS);
     };
-    const pick = (c: number, p: number) => { sel[c] = p; show(c, p); restart(); };
 
     show(0, 0);
     const st = ScrollTrigger.create({
-      trigger: q(".ps-track")[0], start: "top top", end: "bottom bottom",
+      trigger: q(".sr-pin")[0], start: "top top", end: () => "+=" + window.innerHeight * STEP * (CHAPTERS.length - 1 + 0.6),
+      pin: true, anticipatePin: 1,
       onToggle: (s) => { active = s.isActive; restart(); },
       onUpdate: (s) => {
-        const c = chapterAt(s.progress);
-        if (c !== cur.c) { show(c, sel[c]); restart(); }
-        const local = Math.max(0, Math.min(1, (s.progress - STARTS[c]) / (WEIGHTS[c] / TOTAL)));
-        cats[c].style.setProperty("--cp", local.toFixed(3));
-        card.style.setProperty("--cp", local.toFixed(3));
+        const c = Math.min(CHAPTERS.length - 1, Math.floor(s.progress * (CHAPTERS.length - 1 + 0.6) / 1));
+        if (c !== cur.c) show(c, sel[c]);
+        stage.style.setProperty("--sp", s.progress.toFixed(4));
       },
     });
 
-    // the product leans gently toward the pointer (desktop only)
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches && D;
-    const rx = gsap.quickTo(stage, "rotationX", { duration: 0.8, ease: "power3" });
-    const ry = gsap.quickTo(stage, "rotationY", { duration: 0.8, ease: "power3" });
-    const onMove = (e: PointerEvent) => {
-      const r = card.getBoundingClientRect();
-      ry(((e.clientX - r.left) / r.width - 0.5) * 10); rx(-((e.clientY - r.top) / r.height - 0.5) * 8);
-    };
-    const onLeave = () => { rx(0); ry(0); hover = false; };
-    const onEnter = () => { hover = true; };
-    card.addEventListener("pointerenter", onEnter);
-    if (fine) { card.addEventListener("pointermove", onMove); card.addEventListener("pointerleave", onLeave); }
-
-    // intro heading
-    const ctx = gsap.context(() => {
-      gsap.set(q(".ps-intro .wi"), { yPercent: 130 });
-      gsap.timeline({ scrollTrigger: { trigger: q(".ps-intro")[0], start: "top 75%" } })
-        .fromTo(q(".ps-intro .tr-kicker"), { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.8 })
-        .to(q(".ps-intro .wi"), { yPercent: 0, duration: 1.1, stagger: 0.06, ease: "expo.out" }, 0.1)
-        .fromTo(q(".ps-intro p"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8 }, 0.4);
-    }, el);
-
-    // jump to chapter c / product p
     const go = (c: number, p = 0) => {
       sel[c] = p;
-      if (c === cur.c && st.isActive) { pick(c, p); return; }
-      const prog = STARTS[c] + (WEIGHTS[c] / TOTAL) * 0.5;
-      const y = st.start + (st.end - st.start) * prog;
+      if (c === cur.c && st.isActive) { show(c, p); return; }
+      const y = st.start + (st.end - st.start) * ((c + 0.3) / (CHAPTERS.length - 1 + 0.6));
       const l = (window as any).__lenis;
-      if (l) l.scrollTo(y, { duration: 1.2 }); else window.scrollTo({ top: y, behavior: "smooth" });
+      if (l) l.scrollTo(y, { duration: 1.4 }); else window.scrollTo({ top: y, behavior: "smooth" });
     };
     (window as any).__storyGo = go;
+
     const onClick = (e: Event) => {
-      const view = (e.target as HTMLElement).closest("[data-view]") as HTMLElement | null;
-      if (view) {
-        viewClinic = view.dataset.view === "clinic";
-        card.classList.toggle("view-clinic", viewClinic && card.classList.contains("has-clinic"));
-        card.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.view === view.dataset.view)));
-        return;
-      }
-      const step = (e.target as HTMLElement).closest("[data-step]") as HTMLElement | null;
-      if (step && cur.c >= 0) {
-        const n = CHAPTERS[cur.c].items.length;
-        pick(cur.c, (cur.p + Number(step.dataset.step) + n) % n); return;
-      }
-      const t = (e.target as HTMLElement).closest("[data-go]") as HTMLElement | null;
-      if (!t) return;
-      const [c, p] = t.dataset.go!.split("-").map(Number);
-      go(c, p);
+      const t = e.target as HTMLElement;
+      const step = t.closest("[data-step]") as HTMLElement | null;
+      if (step && cur.c >= 0) { const n = CHAPTERS[cur.c].items.length; sel[cur.c] = (cur.p + Number(step.dataset.step) + n) % n; show(cur.c, sel[cur.c]); return; }
+      const g = t.closest("[data-go]") as HTMLElement | null;
+      if (g) { const [c, p] = g.dataset.go!.split("-").map(Number); go(c, p ?? 0); }
     };
+    const onEnter = () => { hover = true; };
+    const onLeave = () => { hover = false; };
     el.addEventListener("click", onClick);
+    q(".sr-panel, .sr-docks").forEach((n) => { n.addEventListener("pointerenter", onEnter); n.addEventListener("pointerleave", onLeave); });
+
+    const ctx = gsap.context(() => {
+      gsap.set(q(".sr-intro .wi"), { yPercent: 130 });
+      gsap.timeline({ scrollTrigger: { trigger: q(".sr-intro")[0], start: "top 75%" } })
+        .fromTo(q(".sr-intro .tr-kicker"), { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.8 })
+        .to(q(".sr-intro .wi"), { yPercent: 0, duration: 1.1, stagger: 0.06, ease: "expo.out" }, 0.1)
+        .fromTo(q(".sr-intro p"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8 }, 0.4);
+      // the stage grows from an inset card to full bleed as it arrives
+      gsap.fromTo(stage, { clipPath: "inset(6% 4% 0% 4% round 36px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none",
+        scrollTrigger: { trigger: q(".sr-pin")[0], start: "top 85%", end: "top top", scrub: true } });
+    }, el);
 
     return () => {
+      clearTimeout(timer); st.kill(); ctx.revert();
       el.removeEventListener("click", onClick);
-      clearInterval(timer);
-      card.removeEventListener("pointermove", onMove); card.removeEventListener("pointerleave", onLeave);
-      card.removeEventListener("pointerenter", onEnter);
-      st.kill();
-      ctx.revert();
       delete (window as any).__storyGo;
     };
   }, []);
 
-  const first = CHAPTERS[0];
+  const first = CHAPTERS[0], f0 = first.items[0];
   return (
-    <section className="ps" id="story" ref={root}>
-      <div className="wrap ps-intro">
-        <div className="tr-kicker"><b>Products</b><i />{CHAPTERS.length} categories</div>
-        <h2 className="tr-head"><Words text="Everything your clinic needs, | *chapter by chapter.*" /></h2>
-        <p>Scroll through the categories, then tap any product to see it up close.</p>
+    <section className="sr" id="story" ref={root}>
+      <div className="wrap sr-intro">
+        <div className="tr-kicker"><b>Products</b><i />{PRODUCTS.length} products · {CHAPTERS.length} categories</div>
+        <h2 className="tr-head"><Words text="Step into the | *showroom.*" /></h2>
+        <p>Every product shown where it works, in a real clinic setting. Scroll through the categories, or tap a product below.</p>
       </div>
 
-      <div className="ps-track" style={{ height: `${(TOTAL + 1) * 100}vh` }}>
-        <div className="ps-pin">
-          <div className="wrap ps-grid">
-            <ol className="ps-index" aria-label="Product categories">
-              {CHAPTERS.map((c, ci) => (
-                <li key={c.id}>
-                  <button type="button" data-go={`${ci}-0`}>
-                    <b>{pad2(ci + 1)}</b><span>{c.name}</span><small>{c.total}</small>
-                  </button>
-                  <ul className="ps-sub">
-                    {c.items.map((p, pi) => (
-                      <li key={p.id}><button type="button" data-go={`${ci}-${pi}`}>{p.name}</button></li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ol>
+      <div className="sr-pin">
+        <div className="sr-stage">
+          {CHAPTERS.map((c, ci) => c.items.map((p, pi) => {
+            const s = SHOTS[p.id];
+            return (
+              <figure key={p.id} className="sr-shot" data-k={`${ci}-${pi}`}
+                style={{ ["--dpos" as string]: deskPos(s?.pos), ["--mpos" as string]: phonePos(s?.pos) }}>
+                <img src={s?.clinic ?? `/p-square/${p.id}.webp`} alt={`${p.name}${s?.clinic ? " in a dental clinic" : ""}`}
+                  className={s?.clinic ? "" : "is-cut"} loading={ci === 0 && pi === 0 ? "eager" : "lazy"} />
+              </figure>
+            );
+          }))}
+          <div className="sr-shade" aria-hidden="true" />
 
-            <div className="ps-chips" aria-hidden="true">
-              {CHAPTERS.map((c, ci) => <button key={c.id} type="button" data-go={`${ci}-0`}>{c.name}</button>)}
-            </div>
-
-            <div className={`ps-card${SHOTS[first.items[0].id]?.clinic ? " has-photo has-clinic view-clinic" : ""}`} style={{ ["--tone" as string]: first.tone }}>
-              <div className="ps-mark" aria-hidden="true"><span className="w"><span className="wi">{first.name.split(" ")[0]}</span></span></div>
-              <div className="ps-head">
-                <div className="ps-cat"><b>01</b><i /><span>{first.name}</span></div>
-                <p className="ps-blurb">{first.blurb}</p>
-              </div>
-              <div className="ps-nav">
-                <button type="button" data-step="-1" aria-label="Previous product">‹</button>
-                <span className="ps-count">01 / {pad2(first.items.length)}</span>
-                <button type="button" data-step="1" aria-label="Next product">›</button>
-              </div>
-              <div className="ps-view" role="group" aria-label="Photo view">
-                <button type="button" data-view="clinic" aria-pressed="true">In clinic</button>
-                <button type="button" data-view="studio" aria-pressed="false">Product</button>
-              </div>
-              <div className="ps-stage">
-                <div className="ps-float">
-                  <div className="ps-plinth" aria-hidden="true" />
-                  {CHAPTERS.map((c, ci) => c.items.map((p, pi) => {
-                    return (
-                      <figure key={p.id} className={`ps-shot${SHOTS[p.id] ? " is-photo" : ""}`} data-k={`${ci}-${pi}`}>
-                        {SHOTS[p.id] ? (
-                          <div className="ps-photo">
-                            {SHOTS[p.id].studio
-                              ? <img className="ps-st" src={SHOTS[p.id].studio} alt={p.name} width={1400} height={1400} loading="lazy" />
-                              : <img className="ps-st is-cut" src={`/p-square/${p.id}.webp`} alt={p.name} width={1200} height={1200} loading="lazy" />}
-                            {SHOTS[p.id].clinic && <img className="ps-cl" src={SHOTS[p.id].clinic} alt={`${p.name} in a dental clinic`} width={1920} height={1080} loading={ci === 0 && pi === 0 ? "eager" : "lazy"} style={{ objectPosition: SHOTS[p.id].pos }} />}
-                            {SHOTS[p.id].place && <span className="ps-place">In a clinic · {SHOTS[p.id].place}</span>}
-                          </div>
-                        ) : (
-                          <img src={`/p-square/${p.id}.webp`} alt={p.name} width={1200} height={1200} loading={ci === 0 ? "eager" : "lazy"} />
-                        )}
-                      </figure>
-                    );
-                  }))}
-                </div>
-              </div>
-              {CHAPTERS.map((c, ci) => (
-                <div key={c.id} className={`ps-thumbs${ci === 0 ? " on" : ""}`} aria-label={`${c.name} products`}>
-                  {c.items.map((p, pi) => (
-                    <button key={p.id} type="button" data-go={`${ci}-${pi}`} className={ci === 0 && pi === 0 ? "on" : ""} title={p.name}>
-                      {SHOTS[p.id]?.clinic
-                        ? <img className="is-scene" src={SHOTS[p.id].clinic} alt="" loading="lazy" style={{ objectPosition: SHOTS[p.id].pos }} />
-                        : <img src={SHOTS[p.id]?.studio ?? `/p-square/${p.id}.webp`} alt="" loading="lazy" />}
-                      <span>{p.name}</span><i aria-hidden="true" />
-                    </button>
-                  ))}
-                </div>
-              ))}
-              <div className="ps-info">
-                <h3 className="ps-name"><span className="w"><span className="wi">{first.items[0].name}</span></span></h3>
-                <ul className="ps-feat">{first.items[0].features.map((f) => <li key={f}>{f}</li>)}</ul>
-                <div className="ps-actions">
-                  <a className="btn btn-primary ps-ask" href={enquire(first.items[0].name)} target="_blank" rel="noopener"><WaIcon /> Ask price</a>
-                  <a className="ps-link" href="#products" data-open-catalog=""><span className="ps-more">See all products</span> <Arrow size={14} /></a>
-                </div>
-              </div>
-              <div className="ps-bar" aria-hidden="true"><i /></div>
+          <div className="sr-top">
+            <div className="sr-tabs" role="tablist" aria-label="Product categories">
+              {CHAPTERS.map((c, ci) => <button key={c.id} type="button" data-go={`${ci}-0`} className={ci === 0 ? "on" : ""}><i>{pad2(ci + 1)}</i>{c.name}</button>)}
             </div>
           </div>
+
+          <div className="sr-panel">
+            <div className="sr-kick"><b>01</b><i /><span>{first.name}</span></div>
+            <h3 className="sr-title"><span className="w"><span className="wi">{f0.name}</span></span></h3>
+            <span className="sr-place">{SHOTS[f0.id]?.place ? `In a clinic · ${SHOTS[f0.id].place}` : ""}</span>
+            <ul className="sr-feats">{f0.features.map((f) => <li key={f}>{f}</li>)}</ul>
+            <div className="sr-acts">
+              <a className="btn btn-wa sr-ask" href={enquire(f0.name)} target="_blank" rel="noopener"><WaIcon /> Ask price</a>
+              <a className="sr-all" href="#products" data-open-catalog="">All {PRODUCTS.length} products <Arrow size={14} /></a>
+            </div>
+          </div>
+
+          <div className="sr-docks">
+            <div className="sr-nav">
+              <button type="button" data-step="-1" aria-label="Previous product">‹</button>
+              <span className="sr-count">01 / {pad2(first.items.length)}</span>
+              <button type="button" data-step="1" aria-label="Next product">›</button>
+            </div>
+            {CHAPTERS.map((c, ci) => (
+              <div key={c.id} className={`sr-dock${ci === 0 ? " on" : ""}`} aria-label={`${c.name} products`}>
+                {c.items.map((p, pi) => (
+                  <button key={p.id} type="button" data-go={`${ci}-${pi}`} className={ci === 0 && pi === 0 ? "on" : ""} title={p.name}>
+                    <img src={SHOTS[p.id]?.clinic ?? `/p-square/${p.id}.webp`} alt="" loading="lazy" style={{ objectPosition: deskPos(SHOTS[p.id]?.pos) }} />
+                    <span>{p.name}</span><i aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          <div className="sr-rail" aria-hidden="true"><i /></div>
         </div>
       </div>
     </section>

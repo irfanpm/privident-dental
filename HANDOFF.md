@@ -154,28 +154,14 @@ A kicker plus the headline "One partner | for your *whole clinic.*" and a lead p
 Numbers count up and tiles reveal with a clip-path. Hover effects live inside `@media (hover:hover)`.
 ⚠️ **All numbers and "since 2010" are SAMPLE values** in `lib/site.ts` (`TRUST`, `SITE.since`) until the client confirms them.
 
-### 5.4 Section 3: `Story.tsx` (products, `#story`)
-- Intro: "Everything your clinic needs, *chapter by chapter.*"
-- A sticky stage with **one scroll step per category** (`WEIGHTS = 0.55` each, 8 categories, about 5.6 screens in total). This was shortened on purpose: scrolling through all 28 products made the page far too long.
-- **Desktop:** the left index lists 8 categories. The active one expands to show its products (teal dot on the current one) with a progress underline. The right side is a big rounded card with:
-  - category kicker and blurb
-  - a huge faint serif watermark of the category name
-  - the product image on a soft plinth, which floats and tilts with the mouse
-  - the product name (word-mask roll) and feature pills
-  - "Ask price" (WhatsApp) and "See all products"
-  - a ‹ 01/05 › control and a vertical thumbnail rail
-  - a progress bar
-- **Products inside a category** change by tapping a thumbnail, a sub-item or the arrows, and **auto-play every 3.8s** (paused while hovering the card).
-- **Mobile:** a horizontal row of category chips instead of the index. The chip row scrolls with `row.scrollTo` (**never** use `scrollIntoView` here, because it scrolls the whole page and once jumped the user to this section on load).
-- Transitions are sequential: the old image leaves, then the new one enters. Only two shots are ever visible, so there is no ghosting.
-- `window.__storyGo(c, p)` jumps to a category/product from anywhere.
-- Max 5 products per category in the story (`STORY_MAX`); the rest are in the catalogue.
-- **Photos (Dec 2026):** every product now has an AI-generated photo of the real product placed in a Kerala clinic (`public/p-clinic/`, made in Google Flow / Nano Banana from the real product photo). `lib/shots.ts` maps id → `{ clinic, studio?, place, pos }`:
-  - `clinic` is the **main/default view** (card class `view-clinic`, full-bleed photo, slow push-in on the active one).
-  - The "In clinic / Product" toggle switches to the product alone: `studio` photo if it exists, otherwise the `/p-square` cut-out.
-  - `place` is the small pill ("In a clinic · Doctor's side cabinet"); `pos` is `object-position` so the product stays in frame when cropped.
-  - Right-side thumbnails show each product's clinic photo; the active one has an auto-play progress line (`.playing` on the card).
-  - ⚠️ AI images: the client must confirm each product looks right. RVG sensor sits on the left of its photo (under the text shade); a regeneration would help. A few photos have a faint blur patch bottom-right where the Flow watermark was removed.
+### 5.4 Products: `Story.tsx` (`#story`), cinematic showroom (Dec 2026 redesign)
+- Intro "Step into the *showroom.*", then a **full-screen pinned stage** (CSS prefix `sr-`; ⚠️ not `cs-`, that prefix belongs to the Planner). As it arrives it grows from an inset rounded card to full bleed.
+- **One scroll step per category** (`STEP` = 0.6 screen each, about 4.6 screens total). Inside a category, products change by the bottom **dock** (clinic-photo thumbnails), the ‹ › arrows, or **auto-play every 5s** (paused while hovering the text/dock; progress line on the active thumb).
+- Each change is a **cinematic wipe** (`clip-path` curtain) with a slow push-in on the new photo; the title rolls through a word mask.
+- Overlay: category tabs (glass pill, click = jump via `window.__storyGo(c,p)`), kicker "02 — ENDODONTICS", huge product name, place, features, "Ask price" (WhatsApp), "All 28 products" (opens catalogue), bottom progress rail.
+- Crop: `deskPos()` / `phonePos()` turn shots.ts `pos` into object-positions for the wide screen and for tall phones.
+- Older versions are not used: chapter-card (`.ps-*` CSS still in globals.css) and horizontal gallery (`.hz-*` CSS still in globals.css); both CSS blocks can be deleted.
+- Photos: AI images of the real products in a Kerala clinic (`public/p-clinic/`). ⚠️ Client must confirm each.
 
 ### 5.5 `Brands.tsx` (`#brands`)
 Dark section: headline "Brands dentists trust, *from one supplier.*", stats, "Looking for another brand? Ask us" (WhatsApp) and a grid of brand **names only** (no products, by the developer's request). Data is `BRANDS` in `lib/site.ts`: `{ id, name, origin?, logo?, style }`. Add a logo by putting `public/brands/<id>.svg|png` and setting `logo` (shown white). ⚠️ The 5 brands (NSK, Woodpecker, Vatech, Codyson, Galaxy) were read off product photos/names: **confirm with the client**.
