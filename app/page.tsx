@@ -3,6 +3,7 @@ import ScrollFilm from "@/components/ScrollFilm";
 import Trust from "@/components/Trust";
 import Story from "@/components/Story";
 import Catalog from "@/components/Catalog";
+import Brands from "@/components/Brands";
 import Marquee from "@/components/Marquee";
 import Installations from "@/components/Installations";
 import Planner from "@/components/Planner";
@@ -23,6 +24,7 @@ export default function Home() {
         <Trust />
         <Story />
         <Catalog />
+        <Brands />
         <Planner />
         <Marquee />
         <Installations />

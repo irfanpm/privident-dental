@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CATEGORIES, productsIn } from "@/lib/products";
 import { waLink } from "@/lib/site";
 import { Arrow, WaIcon } from "./icons";
+import { SHOTS } from "@/lib/shots";
 import Words from "./Words";
 
 /* eslint-disable @next/next/no-img-element */
@@ -51,6 +52,8 @@ export default function Story() {
     const thumbSets = q(".ps-thumbs") as HTMLElement[];
     const stage = q(".ps-stage")[0] as HTMLElement;
     let cur = { c: -1, p: -1 };
+    // the in-clinic photo is the main view; "Product" shows the product on its own
+    let viewClinic = true;
 
     gsap.set(shots, { autoAlpha: 0 });
 
@@ -59,12 +62,17 @@ export default function Story() {
       const dir = c > cur.c || (c === cur.c && p > cur.p) ? 1 : -1;
       const ch = CHAPTERS[c];
       const item = ch.items[p];
+      card.classList.toggle("has-photo", !!SHOTS[item.id]);
+      card.classList.toggle("has-clinic", !!SHOTS[item.id]?.clinic);
+      card.classList.toggle("view-clinic", viewClinic && !!SHOTS[item.id]?.clinic);
       const prev = shots.find((s) => s.dataset.k === `${cur.c}-${cur.p}`);
       const next = shots.find((s) => s.dataset.k === `${c}-${p}`)!;
 
       // image: only the outgoing and incoming product are ever visible, never a stack
       gsap.killTweensOf(shots);
       shots.forEach((s) => { if (s !== prev && s !== next) gsap.set(s, { autoAlpha: 0 }); });
+      prev?.classList.remove("is-on");
+      next.classList.add("is-on");
       if (prev) gsap.to(prev, { autoAlpha: 0, y: -40 * dir, scale: 0.96, duration: 0.28 * D, ease: "power2.in" });
       gsap.fromTo(next, { autoAlpha: 0, y: 60 * dir, scale: 0.94 },
         { autoAlpha: 1, y: 0, scale: 1, duration: 0.9 * D, delay: prev ? 0.16 * D : 0, ease: "expo.out" });
@@ -116,12 +124,15 @@ export default function Story() {
     let timer = 0, active = false, hover = false;
     const restart = () => {
       clearInterval(timer);
+      card.classList.remove("playing");
       if (!active || !D) return;
+      card.classList.remove("playing"); void card.offsetWidth; card.classList.add("playing");
       timer = window.setInterval(() => {
         if (hover || cur.c < 0) return;
         const c = cur.c, n = CHAPTERS[c].items.length;
         if (n < 2) return;
         sel[c] = (cur.p + 1) % n; show(c, sel[c]);
+        card.classList.remove("playing"); void card.offsetWidth; card.classList.add("playing");
       }, 3800);
     };
     const pick = (c: number, p: number) => { sel[c] = p; show(c, p); restart(); };
@@ -172,6 +183,13 @@ export default function Story() {
     };
     (window as any).__storyGo = go;
     const onClick = (e: Event) => {
+      const view = (e.target as HTMLElement).closest("[data-view]") as HTMLElement | null;
+      if (view) {
+        viewClinic = view.dataset.view === "clinic";
+        card.classList.toggle("view-clinic", viewClinic && card.classList.contains("has-clinic"));
+        card.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.view === view.dataset.view)));
+        return;
+      }
       const step = (e.target as HTMLElement).closest("[data-step]") as HTMLElement | null;
       if (step && cur.c >= 0) {
         const n = CHAPTERS[cur.c].items.length;
@@ -226,7 +244,7 @@ export default function Story() {
               {CHAPTERS.map((c, ci) => <button key={c.id} type="button" data-go={`${ci}-0`}>{c.name}</button>)}
             </div>
 
-            <div className="ps-card" style={{ ["--tone" as string]: first.tone }}>
+            <div className={`ps-card${SHOTS[first.items[0].id]?.clinic ? " has-photo has-clinic view-clinic" : ""}`} style={{ ["--tone" as string]: first.tone }}>
               <div className="ps-mark" aria-hidden="true"><span className="w"><span className="wi">{first.name.split(" ")[0]}</span></span></div>
               <div className="ps-head">
                 <div className="ps-cat"><b>01</b><i /><span>{first.name}</span></div>
@@ -237,13 +255,27 @@ export default function Story() {
                 <span className="ps-count">01 / {pad2(first.items.length)}</span>
                 <button type="button" data-step="1" aria-label="Next product">›</button>
               </div>
+              <div className="ps-view" role="group" aria-label="Photo view">
+                <button type="button" data-view="clinic" aria-pressed="true">In clinic</button>
+                <button type="button" data-view="studio" aria-pressed="false">Product</button>
+              </div>
               <div className="ps-stage">
                 <div className="ps-float">
                   <div className="ps-plinth" aria-hidden="true" />
                   {CHAPTERS.map((c, ci) => c.items.map((p, pi) => {
                     return (
-                      <figure key={p.id} className="ps-shot" data-k={`${ci}-${pi}`}>
-                        <img src={`/p-square/${p.id}.webp`} alt={p.name} width={1200} height={1200} loading={ci === 0 ? "eager" : "lazy"} />
+                      <figure key={p.id} className={`ps-shot${SHOTS[p.id] ? " is-photo" : ""}`} data-k={`${ci}-${pi}`}>
+                        {SHOTS[p.id] ? (
+                          <div className="ps-photo">
+                            {SHOTS[p.id].studio
+                              ? <img className="ps-st" src={SHOTS[p.id].studio} alt={p.name} width={1400} height={1400} loading="lazy" />
+                              : <img className="ps-st is-cut" src={`/p-square/${p.id}.webp`} alt={p.name} width={1200} height={1200} loading="lazy" />}
+                            {SHOTS[p.id].clinic && <img className="ps-cl" src={SHOTS[p.id].clinic} alt={`${p.name} in a dental clinic`} width={1920} height={1080} loading={ci === 0 && pi === 0 ? "eager" : "lazy"} style={{ objectPosition: SHOTS[p.id].pos }} />}
+                            {SHOTS[p.id].place && <span className="ps-place">In a clinic · {SHOTS[p.id].place}</span>}
+                          </div>
+                        ) : (
+                          <img src={`/p-square/${p.id}.webp`} alt={p.name} width={1200} height={1200} loading={ci === 0 ? "eager" : "lazy"} />
+                        )}
                       </figure>
                     );
                   }))}
@@ -253,7 +285,10 @@ export default function Story() {
                 <div key={c.id} className={`ps-thumbs${ci === 0 ? " on" : ""}`} aria-label={`${c.name} products`}>
                   {c.items.map((p, pi) => (
                     <button key={p.id} type="button" data-go={`${ci}-${pi}`} className={ci === 0 && pi === 0 ? "on" : ""} title={p.name}>
-                      <img src={`/p-square/${p.id}.webp`} alt="" loading="lazy" />
+                      {SHOTS[p.id]?.clinic
+                        ? <img className="is-scene" src={SHOTS[p.id].clinic} alt="" loading="lazy" style={{ objectPosition: SHOTS[p.id].pos }} />
+                        : <img src={SHOTS[p.id]?.studio ?? `/p-square/${p.id}.webp`} alt="" loading="lazy" />}
+                      <span>{p.name}</span><i aria-hidden="true" />
                     </button>
                   ))}
                 </div>

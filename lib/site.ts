@@ -10,6 +10,10 @@ export const SITE = {
   phone: "+91 75599 11020",
   phoneRaw: "+917559911020",
   whatsapp: "917559911020",
+  phone2: "+91 75599 11300",
+  phone2Raw: "+917559911300",
+  instagram: "https://www.instagram.com/provident_dental_equipments/",
+  facebook: "https://www.facebook.com/people/Provident-Dental-Equipments/61590603903298/",
   email: "providentdental@gmail.com",
   address: "Swapnam Building, Mannanchery P.O, Alappuzha, Kerala 688538",
   mapUrl: "https://maps.google.com/?q=Mannanchery,+Alappuzha,+Kerala+688538",
@@ -139,4 +143,15 @@ export const FAQ = [
   { q: "Can you set up a complete clinic from an empty room?", a: "Yes. We plan the layout, guide plumbing, electrical and air lines, supply all equipment, install everything and hand over a ready-to-practise clinic." },
   { q: "What about warranty and service after purchase?", a: "Products come with manufacturer warranty covering parts and labour. We also offer Annual Maintenance Contracts (AMC) and quick breakdown service." },
   { q: "Which areas do you serve?", a: "Our head office is in Alappuzha and we serve clinics across Kerala, with delivery and support for clinics in other parts of India too." },
+];
+
+/** Brands section. Brand names here come from the product photos / product names in the catalogue —
+    CONFIRM the full list with the client before going live. Add a logo by dropping
+    /public/brands/<id>.svg (or .png) and setting `logo`; without it the name is set as a wordmark. */
+export const BRANDS: { id: string; name: string; origin?: string; logo?: string; products: string[]; style?: "serif" | "wide" | "bold" }[] = [
+  { id: "nsk", name: "NSK", origin: "Japan", products: ["endo-mate-dt", "straight-handpiece"], style: "wide" },
+  { id: "woodpecker", name: "Woodpecker", origin: "China", products: ["apex-locator", "endo-motor", "curing-light"], style: "bold" },
+  { id: "vatech", name: "Vatech", origin: "Korea", products: ["rvg-sensor"], style: "wide" },
+  { id: "codyson", name: "Codyson", products: ["ultrasonic-cleaner"], style: "serif" },
+  { id: "galaxy", name: "Galaxy", products: ["suction-system"], style: "bold" },
 ];

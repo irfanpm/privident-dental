@@ -46,6 +46,11 @@ export default function Nav() {
           <a key={n.href} href={n.href}>{n.label}</a>
         ))}
         <a href={`tel:${SITE.phoneRaw}`} style={{ fontSize: 20, color: "var(--teal)", marginTop: 20 }}>{SITE.phone}</a>
+        <a href={`tel:${SITE.phone2Raw}`} style={{ fontSize: 20, color: "var(--teal)" }}>{SITE.phone2}</a>
+        <div style={{ display: "flex", gap: 18, marginTop: 14, fontSize: 16 }}>
+          <a href={SITE.instagram} target="_blank" rel="noopener" style={{ fontSize: 16 }}>Instagram</a>
+          <a href={SITE.facebook} target="_blank" rel="noopener" style={{ fontSize: 16 }}>Facebook</a>
+        </div>
       </div>
     </>
   );

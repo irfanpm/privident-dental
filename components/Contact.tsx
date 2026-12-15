@@ -4,7 +4,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FAQ, SITE, waLink } from "@/lib/site";
 import Words from "./Words";
-import { Arrow, Phone, WaIcon } from "./icons";
+import { Arrow, Phone, WaIcon, Instagram, Facebook } from "./icons";
 
 /** FAQ on the left, a "visit us" card with a stylised map on the right. */
 export default function Contact() {
@@ -72,10 +72,14 @@ export default function Contact() {
           <div className="qa-card">
             <h3>Visit or call us.</h3>
             <ul className="qa-rows">
-              <li><span>Phone</span><a href={`tel:${SITE.phoneRaw}`}>{SITE.phone}</a></li>
+              <li><span>Phone</span><div className="qa-phones"><a href={`tel:${SITE.phoneRaw}`}>{SITE.phone}</a><a href={`tel:${SITE.phone2Raw}`}>{SITE.phone2}</a></div></li>
               <li><span>Email</span><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
               <li><span>Address</span><a href={SITE.mapUrl} target="_blank" rel="noopener">{SITE.address}</a></li>
               <li><span>Hours</span><p>{SITE.hours}</p></li>
+              <li><span>Follow</span><div className="qa-social">
+                <a href={SITE.instagram} target="_blank" rel="noopener" aria-label="Provident on Instagram"><Instagram /> Instagram</a>
+                <a href={SITE.facebook} target="_blank" rel="noopener" aria-label="Provident on Facebook"><Facebook /> Facebook</a>
+              </div></li>
             </ul>
             <div className="qa-actions">
               <a className="btn btn-wa" href={waLink("Hi Provident, I have an enquiry.")} target="_blank" rel="noopener"><WaIcon /> WhatsApp us</a>

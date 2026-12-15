@@ -6,6 +6,7 @@ import { CATEGORIES, PRODUCTS } from "@/lib/products";
 import { waLink } from "@/lib/site";
 import Words from "./Words";
 import { Arrow, WaIcon } from "./icons";
+import { SHOTS } from "@/lib/shots";
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -162,7 +163,9 @@ export default function Catalog() {
               <div className="ap-list">
                 {list.map((p) => (
                   <a key={p.id} className="ap-card" href={ask(p.name)} target="_blank" rel="noopener">
-                    <span className="ap-img"><img src={`/p-square/${p.id}.webp`} alt={p.name} loading="lazy" /></span>
+                    <span className={`ap-img${SHOTS[p.id] ? " is-photo" : ""}`}>{SHOTS[p.id]?.clinic
+                      ? <img src={SHOTS[p.id].clinic} alt={`${p.name} in a dental clinic`} loading="lazy" style={{ objectPosition: SHOTS[p.id].pos }} />
+                      : <img src={SHOTS[p.id]?.studio ?? `/p-square/${p.id}.webp`} alt={p.name} loading="lazy" />}</span>
                     <span className="ap-tag">{catName(p.cat)}</span>
                     <b>{p.name}</b>
                     <small>{p.features.slice(0, 2).join(" · ")}</small>

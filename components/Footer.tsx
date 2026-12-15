@@ -5,7 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { NAV, SITE, waLink } from "@/lib/site";
 import { CATEGORIES } from "@/lib/products";
 import Words from "./Words";
-import { Phone, WaIcon } from "./icons";
+import { Phone, WaIcon, Instagram, Facebook } from "./icons";
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -56,6 +56,10 @@ export default function Footer() {
             <img src="/img/logo-white.png" alt="Provident Dental Equipments" width={153} height={46} />
             <em>{SITE.tagline}</em>
             <p>Dental equipment, complete clinic setup, installation, training and service, from Alappuzha to clinics across Kerala.</p>
+            <div className="fo-social">
+              <a href={SITE.instagram} target="_blank" rel="noopener" aria-label="Provident on Instagram"><Instagram size={19} /></a>
+              <a href={SITE.facebook} target="_blank" rel="noopener" aria-label="Provident on Facebook"><Facebook size={19} /></a>
+            </div>
           </div>
           <nav aria-label="Footer">
             <h5>Explore</h5>
@@ -68,6 +72,7 @@ export default function Footer() {
           <div>
             <h5>Contact</h5>
             <a href={`tel:${SITE.phoneRaw}`}>{SITE.phone}</a>
+            <a href={`tel:${SITE.phone2Raw}`}>{SITE.phone2}</a>
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
             <a href={SITE.mapUrl} target="_blank" rel="noopener">Mannanchery, Alappuzha</a>
             <p>{SITE.hours}</p>
