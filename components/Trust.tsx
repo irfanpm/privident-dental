@@ -58,8 +58,8 @@ export default function Trust() {
             <h2 className="tr-head"><Words text="One partner | for your *whole clinic.*" /></h2>
           </div>
           <p className="tr-lead">
-            Based in Kerala, we supply dental equipment to clinics across India, with installation and service support from one team
-            from the first chair to every service visit.
+            Based in Alappuzha, we supply dental equipment to clinics across {SITE.supplyArea}, and our own team installs and services it
+            across {SITE.serviceArea}, from the first chair to every service visit.
           </p>
         </div>
 
@@ -71,7 +71,7 @@ export default function Trust() {
             <span className="tb-tag">Installations</span>
             <div className="tb-body">
               <div className="tb-fig"><Num t={TRUST[1]} /></div>
-              <p>{TRUST[1].label} across Kerala.</p>
+              <p>{TRUST[1].label} across {SITE.serviceArea}.</p>
             </div>
           </article>
 
@@ -91,7 +91,7 @@ export default function Trust() {
               {Array.from({ length: 14 }, (_, i) => <i key={i} />)}
             </div>
             <div className="tb-fig"><Num t={TRUST[2]} /></div>
-            <p>{TRUST[2].label} across Kerala</p>
+            <p>{TRUST[2].label} across {SITE.serviceArea}</p>
           </article>
 
           {/* 4 · service, ring gauge */}

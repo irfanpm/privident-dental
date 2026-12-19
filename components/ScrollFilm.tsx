@@ -49,9 +49,27 @@ export default function ScrollFilm() {
       }
       const img = frames[k];
       if (!img?.naturalWidth || k === drawn) return;
-      const s = Math.max(cv.width / img.naturalWidth, cv.height / img.naturalHeight);
+      // tall phones: zoom out a little (up to 26% of the height) so the whole chair fits,
+      // and blend the frame's top and bottom into the scene colour instead of cropping the sides
+      const cover = Math.max(cv.width / img.naturalWidth, cv.height / img.naturalHeight);
+      const s = Math.max(cv.width / img.naturalWidth, (cv.height / img.naturalHeight) * (portrait ? 0.74 : 1));
       const w = img.naturalWidth * s, h = img.naturalHeight * s;
-      ctx2d.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+      const x = (cv.width - w) / 2, y = (cv.height - h) / 2;
+      if (s < cover) {
+        const bg = ctx2d.createLinearGradient(0, 0, 0, cv.height);
+        bg.addColorStop(0, "rgb(43,68,70)"); bg.addColorStop(1, "rgb(18,42,42)");
+        ctx2d.fillStyle = bg; ctx2d.fillRect(0, 0, cv.width, cv.height);
+      }
+      ctx2d.drawImage(img, x, y, w, h);
+      if (s < cover) {
+        const f = h * 0.12;
+        const top = ctx2d.createLinearGradient(0, y, 0, y + f);
+        top.addColorStop(0, "rgb(43,68,70)"); top.addColorStop(1, "rgba(43,68,70,0)");
+        ctx2d.fillStyle = top; ctx2d.fillRect(0, y - 1, cv.width, f + 1);
+        const bot = ctx2d.createLinearGradient(0, y + h - f, 0, y + h);
+        bot.addColorStop(0, "rgba(18,42,42,0)"); bot.addColorStop(1, "rgb(18,42,42)");
+        ctx2d.fillStyle = bot; ctx2d.fillRect(0, y + h - f, cv.width, f + 1);
+      }
       drawn = k;
     };
 

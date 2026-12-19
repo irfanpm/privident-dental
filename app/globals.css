@@ -1159,6 +1159,46 @@ html.ap-lock, html.ap-lock body { overflow: hidden; }
 .ap-card small { padding: 0 4px; font: 400 13px/1.4 var(--font-body); color: var(--muted); }
 .ap-ask { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding: 10px 4px 0; font: 600 13px/1 var(--font-body); color: var(--teal); }
 .ap-ask svg { width: 16px; height: 16px; }
+button.ap-card { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
+button.ap-card:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+/* product detail, slides over the list inside the catalogue sheet */
+.ap-detail { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #f3f9f6; transform: translateX(100%); visibility: hidden; transition: transform .55s var(--ease), visibility 0s linear .55s; }
+.ap-detail.on { transform: none; visibility: visible; transition: transform .55s var(--ease), visibility 0s; }
+.ap-d-top { flex: none; display: flex; align-items: center; padding: 18px clamp(18px, 3vw, 36px); border-bottom: 1px solid rgba(20,111,96,.1); }
+.ap-d-back { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px rgba(20,111,96,.14); font: 600 14px/1 var(--font-body); color: var(--teal-dd); cursor: pointer; }
+.ap-d-back span { font-size: 17px; }
+.ap-d-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: clamp(18px, 3vw, 36px) clamp(18px, 3vw, 36px) 60px; }
+.ap-d-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; max-width: 1180px; margin-inline: auto; }
+.ap-d-photo { aspect-ratio: 4 / 3; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px rgba(20,111,96,.08); }
+.ap-d-photo img { width: 100%; height: 100%; object-fit: contain; animation: apFade .5s var(--ease); }
+.ap-d-photo.is-photo img { object-fit: cover; }
+@keyframes apFade { from { opacity: 0; transform: scale(1.02); } }
+.ap-d-thumbs { display: flex; gap: 10px; margin-top: 12px; }
+.ap-d-thumbs button { position: relative; width: 92px; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: #fff; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(20,111,96,.12); opacity: .6; transition: opacity .3s, box-shadow .3s; }
+.ap-d-thumbs button[aria-selected="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--teal); }
+.ap-d-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.ap-d-thumbs span { position: absolute; left: 6px; bottom: 6px; padding: 3px 7px; border-radius: 999px; background: rgba(6,24,21,.6); font: 600 10px/1.2 var(--font-body); color: #fff; }
+.ap-d-info h3 { margin: 10px 0 0; font: 600 clamp(30px, 3.4vw, 48px)/1.02 var(--font-head); letter-spacing: -0.045em; color: var(--ink, #0b2a24); }
+.ap-d-info .ap-tag { padding: 0; }
+.ap-d-feats { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
+.ap-d-feats li { position: relative; padding: 14px 16px 14px 42px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px rgba(20,111,96,.08); font: 500 15px/1.4 var(--font-body); }
+.ap-d-feats li::before { content: ""; position: absolute; left: 16px; top: 50%; width: 12px; height: 7px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal); transform: translateY(-70%) rotate(-45deg); }
+.ap-d-note { margin: 18px 0 0; font: 400 14px/1.55 var(--font-body); color: var(--muted); }
+.ap-d-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.ap-d-cta .btn svg { width: 18px; height: 18px; }
+.ap-d-rel { margin-top: 34px; padding-top: 22px; border-top: 1px solid rgba(20,111,96,.12); }
+.ap-d-rel > b { font: 600 13px/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ap-d-rel > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.ap-d-rel a { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px rgba(20,111,96,.08); color: inherit; font: 600 13px/1.25 var(--font-head); }
+.ap-d-rel img { flex: none; width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+@media (max-width: 760px) {
+  .ap-d-grid { grid-template-columns: 1fr; gap: 20px; }
+  .ap-d-photo { border-radius: 18px; }
+  .ap-d-cta { position: sticky; bottom: 0; margin-inline: -18px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #f3f9f6 30%); }
+  .ap-d-cta .btn { flex: 1; justify-content: center; }
+  .ap-d-rel > div { grid-template-columns: 1fr; }
+}
 .ap-empty { max-width: 440px; margin: 8vh auto 0; text-align: center; }
 .ap-empty p { margin: 0; font: 600 24px/1.2 var(--font-head); letter-spacing: -0.03em; }
 .ap-empty span { display: block; margin: 10px 0 22px; color: var(--muted); }
@@ -1395,3 +1435,28 @@ html:has(.site-menu[open]), html:has(.site-menu[open]) body { overflow:hidden; }
  .menu-body nav a:nth-child(n+5){ animation-delay:120ms!important }
  @keyframes menuReveal { from { opacity:0; transform:translateY(14px); } }
 }
+
+/* kicker label ("Our work") stays on one line */
+.tr-kicker b { white-space: nowrap; }
+
+/* our work, phones: smaller photo deck so the caption sits clear of the call bar */
+@media (max-width: 760px) {
+  .ow-grid { padding: 84px 0 calc(96px + env(safe-area-inset-bottom)); gap: 14px; }
+  .ow-deck { width: auto; height: clamp(220px, 42svh, 420px); max-width: 78vw; justify-self: center; }
+  .ow-caps { min-height: 112px; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .ow-deck { height: clamp(190px, 36svh, 320px); }
+  .ow-head h2 { font-size: 32px; }
+  .ow-next { padding: 20px; }
+  .ow-next p { font-size: 26px; }
+}
+
+/* phones: a near-solid nav pill, so it doesn't turn muddy grey over the dark hero */
+@media (max-width: 760px) {
+  .nav-inner { background: rgba(255,255,255,.93); border-color: #fff; }
+}
+
+/* a brand without a logo file: dark wordmark on the light tile */
+.br-tile:not(.br-plus) .br-mark .br-word { color: #0d3b33; }
+.br-tile:not(.br-plus):hover .br-mark .br-word { color: #0a2722; }

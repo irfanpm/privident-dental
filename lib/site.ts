@@ -20,6 +20,10 @@ export const SITE = {
   hours: "Mon – Sat · 9:30 AM – 6:30 PM",
   /** ‼ SAMPLE founding year for the design preview: confirm with the client. */
   since: 2010,
+  /** Where Provident sells vs. where its own team installs and services (used in Trust and Our work).
+      ‼ Confirm with the client: if installation/service also covers other states, widen serviceArea. */
+  supplyArea: "India",
+  serviceArea: "Kerala",
 };
 
 export const waLink = (text: string) =>
@@ -39,7 +43,7 @@ export type Tier = "essential" | "professional" | "premium";
 /** Trust strip figures. ‼ SAMPLE numbers for the design preview: replace with the client's real figures before launch.
     value: the number counted up to; suffix: shown after it. */
 export const TRUST = [
-  { value: 15, label: "Years serving dental clinics", suffix: "+", placeholder: "XX" },
+  { value: new Date().getFullYear() - SITE.since, label: "Years serving dental clinics", suffix: "+", placeholder: "XX" },
   { value: 500, label: "Clinics set up & equipped", suffix: "+", placeholder: "XXX" },
   { value: 14, label: "Districts covered for service", suffix: "", placeholder: "XX" },
   { value: 48, label: "Hours to a service visit", suffix: "h", placeholder: "XX" },
@@ -154,5 +158,6 @@ export const BRANDS: { id: string; name: string; origin?: string; logo?: string;
   { id: "woodpecker", name: "Woodpecker", origin: "China", logo: "/brands/woodpecker-mark.png", specialty: "Endodontics & restorative", products: ["apex-locator", "endo-motor", "curing-light"], style: "bold" },
   { id: "vatech", name: "Vatech", origin: "Korea", logo: "/brands/vatech-mark.png", specialty: "Dental imaging", products: ["rvg-sensor"], style: "wide" },
   { id: "codyson", name: "Codyson", logo: "/brands/codyson.png", specialty: "Ultrasonic cleaning", products: ["ultrasonic-cleaner"], style: "serif" },
-  { id: "galaxy", name: "Galaxy", logo: "/brands/galaxy.png", specialty: "Clinic infrastructure", products: ["suction-system"], style: "bold" },
+  /* Galaxy: the only logo found was a blurry catalogue scan, so the name is set as a wordmark until the client sends a clean file */
+  { id: "galaxy", name: "Galaxy", specialty: "Clinic infrastructure", products: ["suction-system"], style: "bold" },
 ];

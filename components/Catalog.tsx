@@ -3,9 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CATEGORIES, PRODUCTS } from "@/lib/products";
-import { waLink } from "@/lib/site";
+import { waLink, SITE, BRANDS } from "@/lib/site";
 import Words from "./Words";
-import { Arrow, WaIcon } from "./icons";
+import { Arrow, WaIcon, Phone } from "./icons";
 import { SHOTS } from "@/lib/shots";
 
 /* eslint-disable @next/next/no-img-element */
@@ -13,6 +13,19 @@ import { SHOTS } from "@/lib/shots";
 const count = (id: string) => PRODUCTS.filter((p) => p.cat === id).length;
 const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.name ?? "";
 const ask = (name: string) => waLink(`Hi Provident, please share price and details for: ${name}`);
+const brandOf = (id: string) => BRANDS.find((b) => b.products.includes(id));
+
+/* the catalogue lives in the URL (?category=…&product=…) so the phone's back button
+   closes the product, then the sheet, and a filtered view can be shared as a link */
+type SheetState = { apSheet?: boolean; apItem?: string | null };
+const sheetUrl = (c: string, item?: string | null) => {
+  const u = new URL(location.href);
+  u.searchParams.delete("category"); u.searchParams.delete("product");
+  if (c !== "all") u.searchParams.set("category", c);
+  if (item) u.searchParams.set("product", item);
+  return u.pathname + u.search + u.hash;
+};
+const baseUrl = () => { const u = new URL(location.href); u.searchParams.delete("category"); u.searchParams.delete("product"); return u.pathname + u.search + u.hash; };
 
 /** All products: a one-screen launcher on the page; the full catalogue opens in a sheet over it,
     so the homepage stays short however many products are added. */
@@ -23,6 +36,9 @@ export default function Catalog() {
   const [open, setOpen] = useState(false);
   const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
+  const [item, setItem] = useState<string | null>(null);
+  const [shot, setShot] = useState(0);
+  const catRef = useRef(cat); catRef.current = cat;
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -30,10 +46,44 @@ export default function Catalog() {
       (!s || `${p.name} ${p.features.join(" ")} ${catName(p.cat)}`.toLowerCase().includes(s)));
   }, [cat, q]);
 
-  const openSheet = useCallback((c = "all", query = "") => {
-    setCat(c); setQ(query); setOpen(true);
+  const openSheet = useCallback((c = "all", query = "", product: string | null = null) => {
+    setCat(c); setQ(query); setItem(product); setOpen(true);
+    const st = history.state as SheetState | null;
+    if (st?.apSheet) history.replaceState({ ...st, apSheet: true, apItem: product }, "", sheetUrl(c, product));
+    else history.pushState({ ...(st ?? {}), apSheet: true, apItem: product }, "", sheetUrl(c, product));
   }, []);
-  const close = useCallback(() => setOpen(false), []);
+  /* closing goes through history when we added the entry, so back and ✕ behave the same */
+  const close = useCallback(() => {
+    if ((history.state as SheetState | null)?.apSheet) history.back();
+    else { setOpen(false); setItem(null); }
+  }, []);
+  const openItem = useCallback((id: string, c = catRef.current) => {
+    setShot(0); setItem(id);
+    history.pushState({ ...(history.state ?? {}), apSheet: true, apItem: id }, "", sheetUrl(c, id));
+  }, []);
+  const closeItem = useCallback(() => {
+    if ((history.state as SheetState | null)?.apItem) history.back();
+    else setItem(null);
+  }, []);
+  const swapItem = useCallback((id: string) => {
+    setShot(0); setItem(id);
+    history.replaceState({ ...(history.state ?? {}), apSheet: true, apItem: id }, "", sheetUrl(catRef.current, id));
+  }, []);
+  const pickCat = useCallback((c: string) => {
+    setCat(c);
+    history.replaceState({ ...(history.state ?? {}), apSheet: true, apItem: null }, "", sheetUrl(c));
+  }, []);
+
+  /* back / forward: the history entry decides what is open */
+  useEffect(() => {
+    const onPop = () => {
+      const st = (history.state ?? {}) as SheetState;
+      setOpen(!!st.apSheet); setItem(st.apItem ?? null);
+      if (!st.apSheet) setItem(null);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   /* launcher reveal */
   useEffect(() => {
@@ -53,8 +103,18 @@ export default function Catalog() {
 
   /* anything marked data-open-catalog (Story, footer…) opens the sheet instead of scrolling */
   useEffect(() => {
-    const category = new URLSearchParams(location.search).get("category");
-    if (category && CATEGORIES.some(c => c.id === category)) openSheet(category);
+    const params = new URLSearchParams(location.search);
+    const category = params.get("category");
+    const product = params.get("product");
+    const okCat = !!category && CATEGORIES.some(c => c.id === category);
+    const okItem = !!product && PRODUCTS.some(p => p.id === product);
+    if (okCat || okItem) {
+      /* a shared link: put a plain page entry underneath so back closes the sheet instead of leaving */
+      history.replaceState({ ...(history.state ?? {}), apSheet: false, apItem: null }, "", baseUrl());
+      const c = okCat ? category! : PRODUCTS.find(p => p.id === product)?.cat ?? "all";
+      openSheet(c);
+      if (okItem) openItem(product!, c);
+    }
     const onClick = (e: MouseEvent) => {
       const t = (e.target as HTMLElement).closest("[data-open-catalog]") as HTMLElement | null;
       if (!t) return;
@@ -64,7 +124,7 @@ export default function Catalog() {
     document.addEventListener("click", onClick, true);
     (window as any).__catalog = openSheet;
     return () => { document.removeEventListener("click", onClick, true); delete (window as any).__catalog; };
-  }, [openSheet]);
+  }, [openSheet, openItem]);
 
   /* sheet open / close */
   useEffect(() => {
@@ -77,7 +137,7 @@ export default function Catalog() {
       gsap.timeline()
         .fromTo(el.querySelector(".ap-scrim"), { opacity: 0 }, { opacity: 1, duration: 0.4 * reduce })
         .fromTo(el.querySelector(".ap-panel"), { yPercent: 100 }, { yPercent: 0, duration: 0.8 * reduce, ease: "expo.out" }, 0);
-      const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+      const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") (document.querySelector(".ap-detail.on") ? closeItem() : close()); };
       window.addEventListener("keydown", onKey);
       if (window.matchMedia("(hover: hover)").matches) setTimeout(() => searchRef.current?.focus(), 350);
       return () => window.removeEventListener("keydown", onKey);
@@ -88,7 +148,7 @@ export default function Catalog() {
         .to(el.querySelector(".ap-scrim"), { opacity: 0, duration: 0.3 * reduce }, 0.15);
       lenis?.start(); document.documentElement.classList.remove("ap-lock");
     }
-  }, [open, close]);
+  }, [open, close, closeItem]);
 
   /* cards stagger in whenever the filter changes */
   useEffect(() => {
@@ -153,7 +213,7 @@ export default function Catalog() {
             </div>
             <div className="ap-chips" role="tablist">
               {[{ id: "all", name: "All" }, ...CATEGORIES].map((c) => (
-                <button key={c.id} type="button" role="tab" aria-selected={cat === c.id} onClick={() => setCat(c.id)}>
+                <button key={c.id} type="button" role="tab" aria-selected={cat === c.id} onClick={() => pickCat(c.id)}>
                   {c.name}<small>{c.id === "all" ? PRODUCTS.length : count(c.id)}</small>
                 </button>
               ))}
@@ -164,15 +224,15 @@ export default function Catalog() {
             {list.length ? (
               <div className="ap-list">
                 {list.map((p) => (
-                  <a key={p.id} className="ap-card" href={ask(p.name)} target="_blank" rel="noopener">
+                  <button key={p.id} type="button" className="ap-card" onClick={() => openItem(p.id)} aria-label={`${p.name}, view details`}>
                     <span className={`ap-img${SHOTS[p.id] ? " is-photo" : ""}`}>{SHOTS[p.id]?.clinic
                       ? <img src={SHOTS[p.id].clinic} alt={`${p.name} in a dental clinic`} loading="lazy" style={{ objectPosition: SHOTS[p.id].pos }} />
                       : <img src={SHOTS[p.id]?.studio ?? `/p-square/${p.id}.webp`} alt={p.name} loading="lazy" />}</span>
                     <span className="ap-tag">{catName(p.cat)}</span>
                     <b>{p.name}</b>
                     <small>{p.features.slice(0, 2).join(" · ")}</small>
-                    <span className="ap-ask"><WaIcon /> Ask price</span>
-                  </a>
+                    <span className="ap-ask">View details <Arrow size={13} /></span>
+                  </button>
                 ))}
               </div>
             ) : (
@@ -183,8 +243,77 @@ export default function Catalog() {
               </div>
             )}
           </div>
+
+          <ProductDetail id={item} shot={shot} setShot={setShot} onBack={closeItem} onPick={swapItem} />
         </div>
       </div>
     </section>
+  );
+}
+
+/** One product, full screen inside the sheet: photos, every feature, then WhatsApp or call. */
+function ProductDetail({ id, shot, setShot, onBack, onPick }: { id: string | null; shot: number; setShot: (n: number) => void; onBack: () => void; onPick: (id: string) => void }) {
+  const last = useRef<string | null>(null);
+  if (id) last.current = id;
+  const p = PRODUCTS.find((x) => x.id === last.current);
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (id) body.current?.scrollTo(0, 0); }, [id]);
+  if (!p) return <div className="ap-detail" aria-hidden="true" />;
+  const s = SHOTS[p.id];
+  const photos = [
+    s?.clinic && { src: s.clinic, alt: `${p.name} in a dental clinic`, pos: s.pos, cover: true },
+    { src: s?.studio ?? `/p-square/${p.id}.webp`, alt: p.name, pos: undefined, cover: false },
+  ].filter(Boolean) as { src: string; alt: string; pos?: string; cover: boolean }[];
+  const ph = photos[Math.min(shot, photos.length - 1)];
+  const brand = brandOf(p.id);
+  const related = PRODUCTS.filter((x) => x.cat === p.cat && x.id !== p.id).slice(0, 4);
+  return (
+    <div className={`ap-detail${id ? " on" : ""}`} role="region" aria-label={`${p.name} details`} aria-hidden={!id}>
+      <div className="ap-d-top">
+        <button type="button" className="ap-d-back" onClick={onBack}><span aria-hidden="true">←</span> {catName(p.cat)}</button>
+      </div>
+      <div className="ap-d-body" ref={body} data-lenis-prevent>
+        <div className="ap-d-grid">
+          <div className="ap-d-media">
+            <div className={`ap-d-photo${ph.cover ? " is-photo" : ""}`}>
+              <img key={ph.src} src={ph.src} alt={ph.alt} style={ph.pos ? { objectPosition: ph.pos } : undefined} />
+            </div>
+            {photos.length > 1 && (
+              <div className="ap-d-thumbs" role="tablist" aria-label="Photos">
+                {photos.map((x, i) => (
+                  <button key={x.src} type="button" role="tab" aria-selected={i === shot} onClick={() => setShot(i)}>
+                    <img src={x.src} alt="" style={x.pos ? { objectPosition: x.pos } : undefined} />
+                    <span>{x.cover ? "In clinic" : "Product"}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="ap-d-info">
+            <span className="ap-tag">{catName(p.cat)}{brand ? ` · ${brand.name}` : ""}</span>
+            <h3>{p.name}</h3>
+            <ul className="ap-d-feats">{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
+            <p className="ap-d-note">Supplied, installed and serviced by Provident. Ask us for price, availability and a demo.</p>
+            <div className="ap-d-cta">
+              <a className="btn btn-primary" href={ask(p.name)} target="_blank" rel="noopener"><WaIcon /> Ask price on WhatsApp</a>
+              <a className="btn btn-light" href={`tel:${SITE.phoneRaw}`}><Phone /> Call</a>
+            </div>
+            {related.length > 0 && (
+              <div className="ap-d-rel">
+                <b>More in {catName(p.cat)}</b>
+                <div>
+                  {related.map((r) => (
+                    <a key={r.id} href={`?category=${r.cat}&product=${r.id}`} onClick={(e) => { e.preventDefault(); onPick(r.id); }}>
+                      <img src={SHOTS[r.id]?.clinic ?? `/p-square/${r.id}.webp`} alt="" loading="lazy" style={{ objectPosition: SHOTS[r.id]?.pos }} />
+                      <span>{r.name}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -21,7 +21,6 @@ export default function Home() {
         <ScrollFilm />
         <Trust />
         <Story />
-        <div className="hy-link"><a className="btn btn-light" href="/products/">Explore all products &#8599;</a></div>
         <Planner preview />
         <Installations />
         <Service preview />

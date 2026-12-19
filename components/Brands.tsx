@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BRANDS, waLink } from "@/lib/site";
+import { PRODUCTS } from "@/lib/products";
 import Words from "./Words";
 import { Arrow, WaIcon } from "./icons";
 
@@ -36,7 +37,7 @@ export default function Brands() {
           <p>Choose the brand you prefer — we supply it, install it in your clinic and stay with you for service.</p>
           <div className="br-stats">
             <div><b>{BRANDS.length}+</b><span>trusted brands</span></div>
-            <div><b>1</b><span>supplier for all</span></div>
+            <div><b>{PRODUCTS.length}</b><span>products in our catalogue</span></div>
           </div>
           <a className="br-ask" href={waLink("Hi Provident, do you supply this brand: ")} target="_blank" rel="noopener">
             <WaIcon /> Looking for another brand? Ask us <Arrow size={14} />

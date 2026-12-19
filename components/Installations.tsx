@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { INSTALLS, waLink } from "@/lib/site";
+import { INSTALLS, SITE, waLink } from "@/lib/site";
 import Words from "./Words";
 import { Arrow, WaIcon } from "./icons";
 
@@ -100,7 +100,7 @@ export default function Installations() {
           <div className="wrap ow-grid">
             <div className="ow-left">
               <div className="ow-head">
-                <div className="tr-kicker"><b>Our work</b><i />Clinic installations · India</div>
+                <div className="tr-kicker"><b>Our work</b><i />Clinic installations · {SITE.serviceArea}</div>
                 <h2 id="ow-title"><Words text="Clinics we've | brought to *life.*" /></h2>
               </div>
 
