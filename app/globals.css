@@ -443,31 +443,36 @@ html:has(:target:not(#top)) .sf-loader { display:none; }
 .hw-step.on ul li { background: var(--mint-2); box-shadow: none; }
 
 #service, #service-request { scroll-margin-top: 72px; }
-.care-scene { position: relative; isolation: isolate; overflow: hidden; color: white; background: #041e17; }
-.care-scene::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#031c16e6, #031c1699 34%,transparent 61%),url(/img/handpiece-service.webp) 48% 46% / cover no-repeat; }
-.care-content { width: 48%; padding: clamp(70px,7vw,124px) 0; }
-.care-label { display:flex; align-items:center; gap:14px; font:600 11px var(--font-body); text-transform:uppercase; letter-spacing:.16em; color:#acf0db; }
-.care-label::before { content:""; width:32px; height:1px; background:currentColor; }
-.care-content h2 { margin:32px 0 38px; font: 550 clamp(62px,7.7vw,120px)/.98 var(--font-head); letter-spacing:-.058em; color:white; }
-.care-content h2 em { font:italic 400 1.09em/.97 var(--font-serif); color:#abebd5; letter-spacing:-.035em; }
-.care-options { display:flex; gap:clamp(12px,2vw,32px); border-bottom:1px solid #ffffff38; width:fit-content; }
-.care-options button { color:#c0d1cb; background:none; padding:12px 0; border:0; border-bottom:2px solid transparent; cursor:pointer; font:550 clamp(13px,1.1vw,16px) var(--font-body); }
-.care-options button[aria-pressed=true],.care-options button:hover { color:white; border-color:#a5f2d9; }
-.care-content p { margin:22px 0 28px; max-width:44ch; min-height:4.8em; color:#deebe6; font:400 clamp(15px,1.18vw,18px)/1.6 var(--font-body); }
-.care-action { display:inline-flex; align-items:center; gap:22px; background:#b5f4dd; color:#052b22; padding:14px 24px; border-radius:50px; font:600 15px var(--font-body); text-decoration:none; }
+.care-scene { position:relative; overflow:hidden; color:#12372e; background:#f7f6ef; padding:clamp(52px,6.6vw,108px) 0; }
+.care-layout { display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1fr); gap:clamp(32px,5.3vw,86px); align-items:center; }
+.care-photo { grid-column:2; grid-row:1; align-self:stretch; margin:0; position:relative; overflow:hidden; border-radius:28px; min-height:clamp(430px,43vw,610px); background:#082b24; }
+.care-photo img { display:block; position:absolute; width:100%; height:100%; inset:0; object-fit:cover; object-position:72% 50%; }
+.care-content { grid-column:1; grid-row:1; min-width:0; padding:18px 0; }
+.care-label { display:flex; align-items:center; gap:12px; font:600 11px var(--font-body); text-transform:uppercase; letter-spacing:.15em; color:#146f60; }
+.care-label::before { content:""; width:32px; height:1px; background:currentColor; flex:none; }
+.care-content h2 { margin:28px 0 34px; font:550 clamp(60px,6.5vw,106px)/.97 var(--font-head); letter-spacing:-.058em; color:#132f29; }
+.care-content h2 em { font:italic 400 1.09em/.97 var(--font-serif); color:#146f60; letter-spacing:-.035em; }
+.care-options { display:flex; gap:clamp(10px,2vw,28px); border-bottom:1px solid #146f6038; width:fit-content; max-width:100%; }
+.care-options button { color:#536f66; background:none; padding:12px 0; border:0; border-bottom:2px solid transparent; cursor:pointer; font:550 clamp(13px,1.1vw,16px) var(--font-body); }
+.care-options button[aria-pressed=true],.care-options button:hover { color:#075c4d; border-color:#146f60; }
+.care-content p { margin:22px 0 28px; max-width:44ch; min-height:4.8em; color:#425b52; font:400 clamp(15px,1.18vw,18px)/1.6 var(--font-body); }
+.care-action { display:inline-flex; align-items:center; gap:22px; background:#146f60; color:#fff; padding:14px 24px; border-radius:50px; font:600 15px var(--font-body); text-decoration:none; transition:background .2s; }
 .care-action span { font-size:20px; line-height:1; }
-.care-action:hover { background:white; }
-@media (prefers-reduced-motion:no-preference) {
+.care-action:hover { background:#0b5145; }
+@media(prefers-reduced-motion:no-preference) {
   .care-content p span { display:block; animation:careIn .4s var(--ease); }
   @keyframes careIn { from {opacity:0; transform:translateY(6px)} }
 }
-@media(max-width:800px) {
-  .care-scene::before { bottom:auto; height:clamp(290px,78vw,440px); background:linear-gradient(transparent 58%,#041e17),url(/img/handpiece-service.webp) 84% 45% / cover no-repeat; }
-  .care-content { width:100%; padding:clamp(245px,65vw,375px) 0 50px; }
-  .care-content h2 { font-size:clamp(54px,14vw,82px); margin:22px 0; }
-  .care-options { width:100%; max-width:420px; gap:4px; justify-content:space-between; }
-  .care-options button { font-size:clamp(11px,3.3vw,15px); }
-  .care-content p { min-height:6.4em; margin:18px 0; }
+@media(max-width:950px) {
+  .care-scene { padding:36px 0 52px; }
+  .care-layout { display:flex; flex-direction:column; align-items:stretch; gap:22px; }
+  .care-photo { min-height:0; aspect-ratio:1.55; max-height:440px; border-radius:22px; }
+  .care-photo img { object-position:76% 52%; }
+  .care-content { padding:0; }
+  .care-content h2 { font-size:clamp(52px,12.5vw,82px); margin:20px 0 24px; }
+  .care-options { width:100%; max-width:450px; gap:8px; justify-content:space-between; }
+  .care-options button { font-size:clamp(12px,3.3vw,15px); }
+  .care-content p { min-height:5em; margin:18px 0 24px; }
 }
 
 /* ---------------- SERVICE DESK ---------------- */
@@ -1385,7 +1390,7 @@ html.clinic-in-view .fab, html.clinic-in-view .mbar { opacity: 0; visibility: hi
 .hy-title { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .hy-page { padding-top:86px; background:#f3f9f6; }
 .hy-page:has(.ow,.care-scene) { padding-top:0; }
-.hy-page .care-content { padding-top:max(125px,9vw); }
+.hy-page .care-scene { padding-top:max(120px,9vw); }
 .hy-page .cs-packs { margin:0; padding-top:48px; }
 .hy-page .ap,.hy-page .qa { padding-top:50px; }
 .hy-link { display:flex; justify-content:center; background:#061815; padding:28px 12px; }
@@ -1400,7 +1405,7 @@ html.clinic-in-view .fab, html.clinic-in-view .mbar { opacity: 0; visibility: hi
 .nav-burger { font-size:22px; }
 @media(max-width:1170px){.nav-call {display:none}}
 @media(max-width:800px){
-  .hy-page .care-content { padding-top:clamp(245px,65vw,375px); }
+  .hy-page .care-scene { padding-top:88px; }
   .hy-grid { grid-template-columns:minmax(0,1fr); gap:32px; }
   .hy-grid .tr-head { margin:16px 0 22px; }
 }

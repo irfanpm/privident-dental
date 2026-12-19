@@ -69,7 +69,8 @@ export default function Service({ preview = false }: { preview?: boolean }) {
   return (
     <section id="service" ref={root} aria-labelledby="care-title">
       <div className="care-scene">
-        <div className="wrap">
+        <div className="wrap care-layout">
+          <figure className="care-photo"><img src="/img/handpiece-service.webp" width={1672} height={941} alt="Illustration of precision dental handpiece repair" loading="lazy" decoding="async" /></figure>
           <div className="care-content">
             <div className="care-label">Equipment service &amp; repair</div>
             <h2 id="care-title">We service<br /><em>every part.</em></h2>
