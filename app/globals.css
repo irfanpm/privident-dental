@@ -184,10 +184,15 @@ section { position: relative; }
 .sf-bridge { position: absolute; z-index: 3; left: 50%; bottom: 3.2vh; transform: translateX(-50%); opacity: 0; display: inline-flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-radius: 999px; background: #fff; box-shadow: 0 14px 34px -16px rgba(8,51,44,.45); font: 500 14px/1 var(--font-body); color: var(--ink); white-space: nowrap; }
 .sf-bridge i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--teal); color: #fff; font-style: normal; font-size: 14px; animation: sfBob 1.8s ease-in-out infinite; }
 @keyframes sfBob { 50% { transform: translateY(3px); } }
-.sf-loader { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: #061815; }
-.sf-loader img { width: 170px; height: auto; }
-.sf-loader i { display: block; width: 160px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.14); overflow: hidden; }
-.sf-loader b { display: block; height: 100%; background: #9be3cf; transform-origin: left; transform: scaleX(0); transition: transform .3s; }
+.sf-loader { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #061815; pointer-events: none; animation: provident-entry-out 1.25s cubic-bezier(.65,0,.25,1) both; }
+.sf-loader img { width: clamp(175px, 24vw, 240px); height: auto; animation: provident-entry-logo .72s var(--ease) both; }
+.sf-loader i { display: block; width: 110px; height: 1px; border-radius: 2px; background: rgba(255,255,255,.16); overflow: hidden; }
+.sf-loader b { display: block; height: 100%; background: #9be3cf; transform-origin: left; animation: provident-entry-line .85s var(--ease) both; }
+@keyframes provident-entry-logo { from {opacity:0; transform:translateY(7px)} to {opacity:1; transform:none} }
+@keyframes provident-entry-line { from {transform:scaleX(0)} to {transform:scaleX(1)} }
+@keyframes provident-entry-out { 0%,62% {opacity:1;visibility:visible} 100% {opacity:0;visibility:hidden} }
+html:has(:target:not(#top)) .sf-loader { display:none; }
+@media(prefers-reduced-motion:reduce) { .sf-loader { display:none; } }
 @media (max-width: 900px) {
   .sf { height: 400vh; }
   .sf-shade { background: linear-gradient(180deg, rgba(4,20,17,.88) 0%, rgba(4,20,17,.55) 38%, rgba(4,20,17,0) 64%), linear-gradient(0deg, rgba(4,20,17,.5), rgba(4,20,17,0) 26%); }

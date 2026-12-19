@@ -226,6 +226,10 @@ export default function ScrollFilm() {
         </div>
         <a href="#about" className="sf-bridge"><span>Why clinics choose Provident</span><i aria-hidden="true">↓</i></a>
       </div>
+      <div className="sf-loader" aria-hidden="true">
+        <img src="/img/logo-white.webp" width={190} height={57} alt="" />
+        <i><b /></i>
+      </div>
     </section>
   );
 }
