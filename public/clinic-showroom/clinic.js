@@ -142,7 +142,7 @@ function renderList(){
     `<section><h3 class="sub">${g.name} <span>${g.items.length}</span></h3>
     ${g.items.map(p=>`<div class="result">
       <button class="item" data-action="detail" data-id="${p.id}" ${p.id===chairId?'aria-current="true"':''}>
-        <span class="product-pic"><img loading="lazy" src="p/${p.id}.webp" alt=""></span>
+        <span class="product-pic"><img loading="lazy" decoding="async" src="thumb/${p.id}.webp" alt=""></span>
         <span class="desc"><strong>${p.name.replace(' Chair Unit','')}</strong><small>${p.id===chairId?'Shown in the room':p.features[p.cat==='chairs'?1:0]}</small></span>
         ${icon('next',15)}
       </button>${saveButton(p)}

@@ -36,7 +36,7 @@ export default function Nav() {
       <header className={`nav ${hide && !open ? "hide" : ""}`}>
         <div className="nav-inner">
           <a href="/" className="nav-logo" aria-label="Provident Dental Equipments home">
-            <img src="/img/logo.png" alt="Provident Dental Equipments" width={113} height={34} />
+            <img src="/img/logo.webp" alt="Provident Dental Equipments" width={113} height={34} />
           </a>
           <nav className="nav-links" aria-label="Main">
             {NAV.map(n => <a key={n.href} href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
@@ -55,7 +55,7 @@ export default function Nav() {
         onClose={() => setOpen(false)} onClick={e => { if ((e.target as Element).closest("a")) menu.current?.close(); }}>
         <div className="menu-body">
           <div className="menu-top">
-            <a href="/" aria-label="Provident home"><img src="/img/logo-white.png" width="134" height="40" alt="Provident" /></a>
+            <a href="/" aria-label="Provident home"><img src="/img/logo-white.webp" width="134" height="40" alt="Provident" /></a>
             <button aria-label="Close menu" onClick={() => menu.current?.close()} />
           </div>
           <nav aria-label="Main">

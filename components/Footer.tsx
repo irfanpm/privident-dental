@@ -53,7 +53,7 @@ export default function Footer() {
 
         <div className="fo-cols">
           <div className="fo-brand">
-            <img src="/img/logo-white.png" alt="Provident Dental Equipments" width={153} height={46} />
+            <img src="/img/logo-white.webp" alt="Provident Dental Equipments" width={153} height={46} />
             <em>{SITE.tagline}</em>
             <p>Dental equipment, complete clinic setup, installation, training and service support, from Alappuzha to clinics across India.</p>
             <div className="fo-social">

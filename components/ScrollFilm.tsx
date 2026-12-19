@@ -27,14 +27,13 @@ export default function ScrollFilm() {
     // portrait screens get the tall crop, everything else the wide film
     const portrait = window.innerHeight > window.innerWidth * 1.05;
     const base = portrait ? FILM.mobile : FILM.desktop;
-    if (portrait) (q(".sf-poster")[0] as HTMLImageElement).src = `${base}0001.webp`;
     const frames: HTMLImageElement[] = [];
     let currentFrame = 0;
     let drawn = -1;
     let disposed = false;
 
     const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5, 1920 / Math.max(1, cv.clientWidth));
       cv.width = Math.round(cv.clientWidth * dpr);
       cv.height = Math.round(cv.clientHeight * dpr);
       drawn = -1;
@@ -44,8 +43,8 @@ export default function ScrollFilm() {
     const draw = (i: number) => {
       let k = i;
       for (let d = 0; d < FILM.count; d++) {
-        if (frames[i - d]?.complete && frames[i - d].naturalWidth) { k = i - d; break; }
-        if (frames[i + d]?.complete && frames[i + d].naturalWidth) { k = i + d; break; }
+        if (ready.has(i - d)) { k = i - d; break; }
+        if (ready.has(i + d)) { k = i + d; break; }
       }
       const img = frames[k];
       if (!img?.naturalWidth || k === drawn) return;
@@ -73,43 +72,58 @@ export default function ScrollFilm() {
       drawn = k;
     };
 
-    // loader: logo + progress line until enough frames are in to scrub smoothly
-    const loader = q(".sf-loader")[0] as HTMLElement;
-    const bar = q(".sf-loader i b")[0] as HTMLElement;
-    let loaded = 0;
-    let revealed = false;
-    const lenis = () => (window as any).__lenis;
-    lenis()?.stop();
-    const reveal = () => {
-      if (disposed || revealed) return;
-      revealed = true;
-      lenis()?.start();
-      gsap.to(loader, { autoAlpha: 0, duration: 0.7, ease: "power2.inOut" });
+    // Prioritize the first visible frames, then load the rest with limited concurrency.
+    let active = false;
+    let inflight = 0;
+    const requested = new Set<number>();
+    const ready = new Set<number>();
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const limit = connection?.saveData || /(^|slow-)2g/.test(connection?.effectiveType ?? "") ? 3 : 6;
+    const anchors = [0, 1, 2, 3, ...Array.from({ length: 13 }, (_, i) => (i + 1) * 6), FILM.count - 1];
+    const nextFrame = () => {
+      if (!requested.has(0)) return 0;
+      if (currentFrame > 0 && !requested.has(currentFrame)) return currentFrame;
+      const coarse = anchors.filter(i => i < FILM.count && !requested.has(i));
+      if (coarse.length) return coarse.reduce((a, b) => Math.abs(b - currentFrame) < Math.abs(a - currentFrame) ? b : a);
+      let best = -1;
+      for (let i = 0; i < FILM.count; i++) if (!requested.has(i) && (best < 0 || Math.abs(i - currentFrame) < Math.abs(best - currentFrame))) best = i;
+      return best;
     };
-    const failsafe = window.setTimeout(reveal, 6000);
-
-    // load first frame now, the rest in order shortly after
-    const load = (i: number) => {
-      const im = new Image();
-      im.decoding = "async";
-      const done = () => {
-        loaded++;
-        if (bar) bar.style.transform = `scaleX(${loaded / FILM.count})`;
-        if (!revealed && loaded >= Math.ceil(FILM.count * 0.4)) reveal();
-      };
-      im.onload = () => {
-        if (disposed) return;
-        done();
-        if (drawn < 0 || Math.abs(i - currentFrame) < Math.abs(drawn - currentFrame)) {
-          draw(currentFrame);
-        }
-      };
-      im.onerror = done;
-      frames[i] = im;
-      im.src = `${base}${pad(i + 1)}.webp`;
-    };
-    load(0);
-    const t = window.setTimeout(() => { for (let i = 1; i < FILM.count; i++) load(i); }, 300);
+    function pump() {
+      if (disposed || !active) return;
+      while (inflight < limit) {
+        const i = nextFrame();
+        if (i < 0) break;
+        requested.add(i);
+        inflight++;
+        const im = new Image();
+        im.decoding = "async";
+        im.fetchPriority = i === 0 || i === currentFrame ? "high" : "low";
+        frames[i] = im;
+        const finish = () => {
+          if (disposed) return;
+          inflight--;
+          pump();
+        };
+        im.onload = () => {
+          im.decode().catch(() => {}).then(() => {
+            if (disposed) return;
+            if (im.naturalWidth) {
+              ready.add(i);
+              if (drawn < 0 || Math.abs(i - currentFrame) < Math.abs(drawn - currentFrame)) draw(currentFrame);
+            }
+            finish();
+          });
+        };
+        im.onerror = finish;
+        im.src = base + pad(i + 1) + ".webp";
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      active = entry.isIntersecting;
+      if (active) pump();
+    }, { rootMargin: "160px 0px" });
+    observer.observe(el);
 
     fit();
     window.addEventListener("resize", fit);
@@ -129,6 +143,7 @@ export default function ScrollFilm() {
           onUpdate: (s) => {
             currentFrame = Math.round(Math.min(1, s.progress / 0.72) * (FILM.count - 1));
             draw(currentFrame);
+            pump();
             const marks = [0, 0.18, 0.58, 0.84];
             rail.forEach((r, i) => {
               const p = Math.max(0, Math.min(1, (s.progress - marks[i]) / (marks[i + 1] - marks[i])));
@@ -166,12 +181,9 @@ export default function ScrollFilm() {
     }, el);
 
     return () => {
-      window.clearTimeout(t);
-      window.clearTimeout(failsafe);
-      lenis()?.start();
+      observer.disconnect();
       disposed = true;
       frames.forEach((frame) => { frame.onload = frame.onerror = null; });
-      gsap.killTweensOf(loader);
       window.removeEventListener("resize", fit);
       gctx.revert();
     };
@@ -181,7 +193,10 @@ export default function ScrollFilm() {
     <section className="sf" id="top" ref={root}>
       <div className="sf-pin">
         <div className="sf-frame">
-        <img className="sf-poster" src={`${FILM.desktop}0001.webp`} alt="" aria-hidden="true" />
+        <picture>
+          <source media="(max-aspect-ratio: 20/21)" srcSet={FILM.mobile + "0001.webp"} />
+          <img className="sf-poster" src={FILM.desktop + "0001.webp"} alt="" aria-hidden="true" fetchPriority="high" />
+        </picture>
         <canvas ref={canvas} className="sf-canvas" aria-label="Dental chair parts assembling into a complete chair" />
         <div className="sf-shade" />
         <div className="sf-veil" />
@@ -210,10 +225,6 @@ export default function ScrollFilm() {
         <div className="sf-hint" aria-hidden="true"><span />Scroll to assemble</div>
         </div>
         <a href="#about" className="sf-bridge"><span>Why clinics choose Provident</span><i aria-hidden="true">↓</i></a>
-      </div>
-      <div className="sf-loader" aria-hidden="true">
-        <img src="/img/logo-white.png" alt="" />
-        <i><b /></i>
       </div>
     </section>
   );

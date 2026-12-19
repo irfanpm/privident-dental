@@ -184,7 +184,7 @@ export default function Catalog() {
                 <button type="button" className="ap-tile" style={{ ["--tone" as string]: c.tone }} onClick={() => openSheet(c.id)}>
                   <span className="ap-n">{String(i + 1).padStart(2, "0")}</span>
                   <span className="ap-thumbs" aria-hidden="true">
-                    {items.map((p) => <img key={p.id} src={`/p/${p.id}.webp`} alt="" loading="lazy" />)}
+                    {items.map((p) => <img key={p.id} src={`/thumb/${p.id}.webp`} alt="" loading="lazy" decoding="async" />)}
                   </span>
                   <b>{c.name}</b>
                   <small>{count(c.id)} products <Arrow size={12} /></small>

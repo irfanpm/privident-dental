@@ -92,8 +92,8 @@ export default function Installations() {
       <div className="ow-track">
         <div className="ow-stage">
           <div className="ow-glow" aria-hidden="true">
-            {INSTALLS.map((x) => <img key={x.src} src={x.src.replace(".webp", "-blur.webp")} alt="" />)}
-            <img src="/img/clinic-after-blur.webp" alt="" />
+            {INSTALLS.map((x) => <img key={x.src} src={x.src.replace(".webp", "-blur.webp")} alt="" loading="lazy" decoding="async" />)}
+            <img src="/img/clinic-after-blur.webp" alt="" loading="lazy" decoding="async" />
           </div>
           <span className="ow-word" aria-hidden="true">Installed</span>
 

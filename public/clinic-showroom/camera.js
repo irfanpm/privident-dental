@@ -56,6 +56,20 @@ const tour = (() => {
       photos.append(bg);
     }
   }
+  const sceneSource=(p)=>typeof aiStation!=='undefined'&&aiStation.has(p.id)
+    ? 'ai-station/'+p.id+'.webp'
+    : (chairViews.find(c=>c.id===p.id)?.src || 'p-clinic/'+p.id+'.webp');
+  let warmImage;
+  function warmProduct(p,priority='low'){
+    if(!p)return;
+    const src=sceneSource(p);
+    if(warmImage?.src.endsWith('/'+src))return;
+    const im=new Image();
+    im.fetchPriority=priority;
+    im.decoding='async';
+    im.src=src;
+    warmImage=im;
+  }
   function model(p,cutout=false){
     const version=++revision;
     showingCutout=cutout;
@@ -65,6 +79,8 @@ const tour = (() => {
     shot.className='model-shot '+(cutout?'catalog-shot':chair?'chair-shot':'scene-shot');
     const img=new Image();
     img.draggable=false;
+    img.fetchPriority='high';
+    img.decoding='async';
     img.alt=p.name+(cutout?'':' in a clinic concept');
     const fallback=chair?chairViews.find(c=>c.id===p.id).src:'p-clinic/'+p.id+'.webp';
     const hasNew=typeof aiStation!=='undefined'&&aiStation.has(p.id);
@@ -80,6 +96,14 @@ const tour = (() => {
       const old=photos.querySelector('.model-shot');
       if(old)old.replaceWith(shot);
       else photos.append(shot);
+      // Only warm the adjacent model once the selected photo is actually visible.
+      if(!navigator.connection?.saveData && !/(^|slow-)2g/.test(navigator.connection?.effectiveType||'')){
+        const group=cats.find(c=>c.id===p.cat)?.items;
+        if(group?.length>1){
+          const next=group[(group.findIndex(item=>item.id===p.id)+1)%group.length];
+          if(next?.id!==p.id)warmProduct(next);
+        }
+      }
       if(!old||reduced.matches)return;
       {
         shot.before(old);
@@ -156,6 +180,7 @@ const tour = (() => {
     series.ready();
   }
   function visit(n,swapping){
+    warmProduct(product,"high");
     function approach(){
       index=n;showingCutout=false;
       camera.hidden=false;

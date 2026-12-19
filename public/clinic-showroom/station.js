@@ -29,7 +29,7 @@ const series = (() => {
           <button data-step="1" aria-label="Next model">${icon('arrow',18)}</button>
         </div>
         <div class="model-strip" role="group" aria-label="Choose a model">
-        ${group.items.map((p,i)=>`<button data-model="${i}" aria-label="${p.name}" title="${p.name}"><img src="p/${p.id}.webp" alt=""></button>`).join('')}
+        ${group.items.map((p,i)=>`<button data-model="${i}" aria-label="${p.name}" title="${p.name}"><img decoding="async" src="thumb/${p.id}.webp" alt=""></button>`).join('')}
         </div>
       </div>`;
     const rows=Math.max(...group.items.map(p=>p.features.length));
