@@ -26,11 +26,12 @@ export const waLink = (text: string) =>
   `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
 
 export const NAV = [
-  { label: "Products", href: "#products" },
-  { label: "Our Work", href: "#installations" },
-  { label: "Clinic Setup", href: "#planner" },
-  { label: "Service", href: "#service" },
-  { label: "Contact", href: "#contact" },
+  { label: "Products", href: "/products/" },
+  { label: "Clinic Setup", href: "/clinic-setup/" },
+  { label: "Our Work", href: "/our-work/" },
+  { label: "Service", href: "/service/" },
+  { label: "About", href: "/about/" },
+  { label: "Contact", href: "/contact/" },
 ];
 
 export type Tier = "essential" | "professional" | "premium";
@@ -142,16 +143,16 @@ export const FAQ = [
   { q: "Do you provide installation and training?", a: "Yes. Every equipment we supply is installed and tested by our technicians, followed by hands-on training for the dentist and staff." },
   { q: "Can you set up a complete clinic from an empty room?", a: "Yes. We plan the layout, guide plumbing, electrical and air lines, supply all equipment, install everything and hand over a ready-to-practise clinic." },
   { q: "What about warranty and service after purchase?", a: "Products come with manufacturer warranty covering parts and labour. We also offer Annual Maintenance Contracts (AMC) and quick breakdown service." },
-  { q: "Which areas do you serve?", a: "Our head office is in Alappuzha and we serve clinics across Kerala, with delivery and support for clinics in other parts of India too." },
+  { q: "Which areas do you serve?", a: "Our head office is in Alappuzha, Kerala. We supply dental equipment to clinics across India, with delivery, installation and service support. Contact us to confirm service availability for your location." },
 ];
 
 /** Brands section. Brand names here come from the product photos / product names in the catalogue —
     CONFIRM the full list with the client before going live. Add a logo by dropping
     /public/brands/<id>.svg (or .png) and setting `logo`; without it the name is set as a wordmark. */
-export const BRANDS: { id: string; name: string; origin?: string; logo?: string; products: string[]; style?: "serif" | "wide" | "bold" }[] = [
-  { id: "nsk", name: "NSK", origin: "Japan", products: ["endo-mate-dt", "straight-handpiece"], style: "wide" },
-  { id: "woodpecker", name: "Woodpecker", origin: "China", products: ["apex-locator", "endo-motor", "curing-light"], style: "bold" },
-  { id: "vatech", name: "Vatech", origin: "Korea", products: ["rvg-sensor"], style: "wide" },
-  { id: "codyson", name: "Codyson", products: ["ultrasonic-cleaner"], style: "serif" },
-  { id: "galaxy", name: "Galaxy", products: ["suction-system"], style: "bold" },
+export const BRANDS: { id: string; name: string; origin?: string; logo?: string; specialty?: string; products: string[]; style?: "serif" | "wide" | "bold" }[] = [
+  { id: "nsk", name: "NSK", origin: "Japan", logo: "/brands/nsk.png", specialty: "Handpieces & motors", products: ["endo-mate-dt", "straight-handpiece"], style: "wide" },
+  { id: "woodpecker", name: "Woodpecker", origin: "China", logo: "/brands/woodpecker-mark.png", specialty: "Endodontics & restorative", products: ["apex-locator", "endo-motor", "curing-light"], style: "bold" },
+  { id: "vatech", name: "Vatech", origin: "Korea", logo: "/brands/vatech-mark.png", specialty: "Dental imaging", products: ["rvg-sensor"], style: "wide" },
+  { id: "codyson", name: "Codyson", logo: "/brands/codyson.png", specialty: "Ultrasonic cleaning", products: ["ultrasonic-cleaner"], style: "serif" },
+  { id: "galaxy", name: "Galaxy", logo: "/brands/galaxy.png", specialty: "Clinic infrastructure", products: ["suction-system"], style: "bold" },
 ];

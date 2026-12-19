@@ -57,3 +57,4 @@ export const PRODUCTS: Product[] = [
 ];
 
 export const productsIn = (cat: string) => PRODUCTS.filter((p) => p.cat === cat);
+

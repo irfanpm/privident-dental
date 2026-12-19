@@ -1,0 +1,130 @@
+/* Room camera and close-ups */
+/* Extend each control over the equipment it represents. */
+.markers .dot:after{inset:auto;width:var(--hit-width);height:var(--hit-height);translate:var(--offset,0 0)}
+.markers button[data-area="0"]{--hit-width:34cqw;--hit-height:28cqw;--offset:-1cqw -1cqw}
+.markers button[data-area="0"] .dot:after{clip-path:polygon(0 0,20% 0,49% 38%,76% 42%,100% 64%,99% 85%,80% 85%,80% 100%,20% 100%,20% 55%,0 27%)}
+.markers button[data-area="1"]{--hit-width:14cqw;--hit-height:10cqw;--offset:1.6cqw 0}
+.markers button[data-area="2"]{--hit-width:10cqw;--hit-height:16cqw;--offset:0 3.5cqw}
+.markers button[data-area="3"]{--hit-width:12cqw;--hit-height:11cqw;--offset:1cqw 0}
+.markers button[data-area="4"]{--hit-width:15cqw;--hit-height:11cqw;--offset:1cqw 0}
+.markers button[data-area="5"]{--hit-width:9cqw;--hit-height:9cqw}
+.markers button[data-area="6"]{--hit-width:6cqw;--hit-height:9cqw}
+.markers button[data-area="7"]{--hit-width:13cqw;--hit-height:8cqw}
+.markers button[data-area="4"]:after,.markers button[data-area="0"]:after{
+  content:'';position:absolute;left:calc(50% - var(--a));top:calc(50% - var(--b));
+}
+.markers button[data-area="4"]:after{translate:22cqw 36cqw;width:12cqw;height:19cqw}
+.markers button[data-area="0"]:after{translate:34cqw 18cqw;width:9cqw;height:7cqw}
+.clean .markers .label{visibility:hidden}
+.clean .markers:has(:focus-visible) .label{visibility:visible}
+.camera{
+  position:absolute;inset:0;z-index:3;
+  background:#f4f6f1;overflow:hidden;
+}
+.lens,.photos,.photos>img{position:absolute;inset:0}
+.lens{right:var(--pane);background:#d4c6b4;isolation:isolate;overflow:hidden}
+.photos>img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;user-select:none}
+.photos{container-type:size}
+
+
+.lens:after{
+  content:'';pointer-events:none;position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(24,28,19,.13),transparent 21%,transparent 76%,rgba(20,26,14,.27));
+}
+.camera-bar,.caption{position:absolute;z-index:1;left:clamp(18px,2.8vw,54px)}
+.camera-bar{right:clamp(18px,2.8vw,54px);top:clamp(24px,4vh,48px);display:flex;justify-content:space-between;align-items:center}
+.exit-tour,.tour-nav,.switch{
+  border-radius:99px;display:flex;align-items:center;gap:8px;height:44px;
+  font-size:13px;letter-spacing:-.02em;font-weight:530;background:rgba(255,255,250,.9);
+  color:#103a32;box-shadow:0 3px 15px #24140912;
+  backdrop-filter:blur(15px);border:1px solid #fff8;padding:0 17px;
+}
+.tour-nav{padding:0;gap:0}
+.tour-nav button{width:43px;height:43px;border-radius:50%;color:inherit}
+.tour-nav span{font-size:12px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.tour-nav i{color:#89a19b;font:400 12px G;margin:0 5px}
+.caption{bottom:4vh}
+.caption>span{
+  display:inline-flex;align-items:center;gap:8px;letter-spacing:.13em;font-size:10px;
+  font-weight:560;text-transform:uppercase;color:white;text-shadow:0 1px 5px #000c;
+}
+.touring .scene{mix-blend-mode:normal}
+.touring :is(.bar,.intro,.tools){transition-duration:.16s}
+.touring .markers,.touring .lines{animation:none;opacity:0;visibility:hidden}
+.touring .return{display:none}
+.touring .drawer{animation:none}
+.touring .drawer-body{scroll-padding-top:80px}
+
+
+
+
+
+
+.touring.arrived .scene{visibility:hidden}
+.moving .drawer,.moving .camera-bar,.moving .caption{pointer-events:none}
+.moving .drawer,.moving .model,.moving .camera{will-change:transform,opacity}
+@media(hover:hover){
+  .exit-tour:hover,.switch:hover,.tour-nav button:hover{background:white;color:var(--teal)}
+  .exit-tour:hover svg{transform:translateX(-3px)}
+  .exit-tour svg{transition:transform .2s}
+
+}
+@media(max-width:1150px) and (min-width:761px) and (min-aspect-ratio:10/11){
+  .touring{--pane:clamp(355px,40vw,435px)}
+  .touring .drawer{--pad:22px}
+
+  .touring .navbar{gap:12px}
+  .touring .drawer-end .primary,.touring .long{font-size:13px;padding:0 12px}
+
+}
+@media(max-width:760px),(max-aspect-ratio:10/11){
+  .touring{--frame:clamp(180px,39dvh,98vw)}
+  .touring .camera{position:fixed}
+  .touring .lens{right:0;bottom:auto;height:calc(var(--frame) + 20px)}
+  .touring .drawer{top:var(--frame);height:calc(100dvh - var(--frame));border-radius:24px 24px 0 0;overflow:hidden;box-shadow:0 -4px 30px #1d201515}
+  .touring .navbar{padding:10px var(--pad)}
+  .touring .navbar button{font-size:12px}
+  .touring .navbar .round{height:34px;width:34px}
+  .touring .drawer-body{padding-top:16px}
+  .touring .drawer-body h2{font-size:clamp(32px,9vw,45px);margin-bottom:12px}
+  .touring .filters{top:-16px}
+  .touring .filters input{font-size:16px}
+  .touring .filters input::placeholder{font-size:12px}
+
+  .touring .detail .sub{margin:0 0 10px}
+
+
+  .touring .drawer-end{padding-top:10px;padding-bottom:max(env(safe-area-inset-bottom),10px)}
+  .touring .drawer-end :is(.primary,.long){height:45px}
+
+  .touring :is(.bar,.intro,.tools){opacity:0}
+  .camera-bar{top:max(env(safe-area-inset-top),15px);left:4vw;right:4vw}
+  .exit-tour,.tour-nav,.switch{height:37px;font-size:12px;gap:5px}
+  .exit-tour,.switch{padding:0 12px}
+  .tour-nav{gap:0}
+  .tour-nav span{font-size:11px}
+  .tour-nav button{width:37px;height:37px}
+  .tour-nav button:before{content:'';height:44px;position:absolute;width:43px}
+  .tour-nav i{margin:0 3px}
+  .caption{left:4vw;bottom:32px}
+  .caption>span{font-size:8px;letter-spacing:.12em}
+  .caption .switch{height:34px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .touring{--pane:49vw;min-height:100svh}
+  .touring .lens{right:var(--pane);height:auto;bottom:0}
+  .touring .drawer{width:var(--pane);height:100dvh;left:auto;top:0;border-radius:0;--pad:14px}
+  .touring .drawer-end{padding:8px 12px}
+  .touring .drawer-end :is(.long,.primary){font-size:11px;padding:0 10px;height:40px}
+  .touring .camera-bar{left:10px;right:10px;top:10px}
+  .touring .exit-tour{font-size:11px;padding:0 10px}
+  .touring .navbar{padding:6px var(--pad);gap:6px}
+  .touring .navbar button{font-size:11px}
+  .touring .navbar .round{height:32px;width:32px}
+
+  .touring .camera,.touring .drawer{position:fixed}
+  .touring .caption{bottom:12px;left:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .touring *{transition:none!important;animation:none!important}
+}

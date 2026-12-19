@@ -44,17 +44,17 @@ export default function Brands() {
         </div>
 
         <ul className="br-wall" role="list">
-          {BRANDS.map((b, i) => (
-            <li key={b.id} className="br-tile" style={{ ["--i" as string]: i }}>
-              <span className="br-no">{String(i + 1).padStart(2, "0")}</span>
+          {BRANDS.map((b) => (
+            <li key={b.id} className="br-tile" data-brand={b.id}>
+              <div className="br-mark">
               {b.logo ? <img className="br-logo" src={b.logo} alt={b.name} /> : <span className={`br-word is-${b.style ?? "bold"}`}>{b.name}</span>}
-              {b.origin && <small>{b.origin}</small>}
+              </div><div className="br-label"><span>{b.specialty}</span>{b.origin && <small>{b.origin}</small>}</div>
             </li>
           ))}
           <li className="br-tile br-plus">
             <a href={waLink("Hi Provident, do you supply this brand: ")} target="_blank" rel="noopener">
-              <span className="br-word is-serif">&amp; more</span>
-              <small>Ask for your brand <Arrow size={12} /></small>
+              <span className="br-more-icon" aria-hidden="true"><Arrow size={22} /></span><span className="br-word is-serif">&amp; more</span>
+              <small>Ask for your brand</small>
             </a>
           </li>
         </ul>

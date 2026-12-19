@@ -23,7 +23,7 @@ function planFor(ti: number, chairs: number, spec: string[]) {
 }
 
 /** Complete clinic setup: an empty room turns into a clinic on scroll, then three packages. */
-export default function Planner() {
+export default function Planner({ preview = false }: { preview?: boolean }) {
   const root = useRef<HTMLElement>(null);
   const [type, setType] = useState(PLANNER.types[0].id);
   const [spec, setSpec] = useState<string[]>([]);
@@ -41,6 +41,7 @@ export default function Planner() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const ctx = gsap.context(() => {
+      if (preview) {
       const steps = q(".cs-step") as HTMLElement[];
       const marks = steps.map((_, i) => 0.12 + (i / steps.length) * 0.78);
       gsap.set(q(".cs-intro .wi"), { yPercent: 130 });
@@ -71,6 +72,8 @@ export default function Planner() {
         .fromTo(q(".cs-intro .tr-kicker"), { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.8 })
         .to(q(".cs-intro .wi"), { yPercent: 0, duration: 1.1, stagger: 0.05, ease: "expo.out" }, 0.1);
 
+      return;
+      }
       // act 2: packages
       gsap.set(q(".cs-phead .wi"), { yPercent: 130 });
       gsap.timeline({ scrollTrigger: { trigger: q(".cs-packs")[0], start: "top 75%" } })
@@ -84,12 +87,13 @@ export default function Planner() {
         scrollTrigger: { trigger: q(".cs-every")[0], start: "top 92%" } });
     }, el);
     return () => ctx.revert();
-  }, []);
+  }, [preview]);
 
   /* ---------- switching package or setup: content rolls over, budget counts ---------- */
   const shown = useRef({ low: plans[tier].low, high: plans[tier].high });
   const first = useRef(true);
   useEffect(() => {
+    if (preview) return;
     const q = gsap.utils.selector(root.current!);
     const out = q(".cs-price b")[0] as HTMLElement;
     gsap.to(shown.current, {
@@ -98,7 +102,7 @@ export default function Planner() {
     });
     if (first.current) { first.current = false; return; }
     gsap.fromTo(q(".cs-items li"), { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 0.5, stagger: 0.035, ease: "power3.out" });
-  }, [plans, tier]);
+  }, [plans, tier, preview]);
 
   const pick = (i: number) => {
     if (i === tier) return;
@@ -126,6 +130,7 @@ export default function Planner() {
   return (
     <section className="cs" id="planner" ref={root} aria-labelledby="cs-title">
       {/* ACT 1: empty room → clinic */}
+      {preview ? <>
       <div className="cs-film">
         <div className="cs-stage">
           <div className="cs-frame">
@@ -156,13 +161,14 @@ export default function Planner() {
         </div>
       </div>
 
-      {/* ACT 2: packages */}
+      <div className="hy-link"><a className="btn btn-light" href="/clinic-setup/">Compare clinic packages &#8599;</a></div>
+      </> :
       <div className="cs-packs">
         <div className="wrap">
           <div className="cs-phead">
             <div>
               <div className="tr-kicker"><b>Packages</b><i />{SETUP.packagesKicker}</div>
-              <h3 className="tr-head"><Words text={SETUP.packagesHeading} /></h3>
+              <h3 id="cs-title" className="tr-head"><Words text={SETUP.packagesHeading} /></h3>
             </div>
             <div className="cs-controls">
               <div className="cs-ctl">
@@ -240,6 +246,7 @@ export default function Planner() {
           <p className="cs-note">{SETUP.note}</p>
         </div>
       </div>
+      }
     </section>
   );
 }

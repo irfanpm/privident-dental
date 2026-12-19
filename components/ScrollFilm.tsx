@@ -29,17 +29,16 @@ export default function ScrollFilm() {
     const base = portrait ? FILM.mobile : FILM.desktop;
     if (portrait) (q(".sf-poster")[0] as HTMLImageElement).src = `${base}0001.webp`;
     const frames: HTMLImageElement[] = [];
-    let want = 0;      // frame the scroll position asks for
-    let cur = 0;       // frame shown (eases toward want, so wheel steps never jump)
+    let currentFrame = 0;
     let drawn = -1;
-    let raf = 0;
+    let disposed = false;
 
     const fit = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = Math.round(cv.clientWidth * dpr);
       cv.height = Math.round(cv.clientHeight * dpr);
       drawn = -1;
-      draw(Math.round(cur));
+      draw(currentFrame);
     };
     // draw the wanted frame, or the closest one already loaded
     const draw = (i: number) => {
@@ -64,30 +63,32 @@ export default function ScrollFilm() {
     const lenis = () => (window as any).__lenis;
     lenis()?.stop();
     const reveal = () => {
-      if (revealed) return;
+      if (disposed || revealed) return;
       revealed = true;
       lenis()?.start();
       gsap.to(loader, { autoAlpha: 0, duration: 0.7, ease: "power2.inOut" });
-      // first headline rises in
-      gsap.fromTo(q(".sf-a .wi"), { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.07, ease: "expo.out", delay: 0.3 });
-      gsap.fromTo(q(".sf-a .sf-kicker"), { opacity: 0 }, { opacity: 1, duration: 1, delay: 0.2 });
     };
     const failsafe = window.setTimeout(reveal, 6000);
-    gsap.set(q(".sf-a .wi"), { yPercent: 110 });
 
     // load first frame now, the rest in order shortly after
     const load = (i: number) => {
       const im = new Image();
       im.decoding = "async";
-      im.src = `${base}${pad(i + 1)}.webp`;
       const done = () => {
         loaded++;
         if (bar) bar.style.transform = `scaleX(${loaded / FILM.count})`;
         if (!revealed && loaded >= Math.ceil(FILM.count * 0.4)) reveal();
       };
-      im.onload = () => { done(); if (Math.abs(i - Math.round(cur)) < 3 || drawn < 0) { drawn = -1; draw(Math.round(cur)); } };
+      im.onload = () => {
+        if (disposed) return;
+        done();
+        if (drawn < 0 || Math.abs(i - currentFrame) < Math.abs(drawn - currentFrame)) {
+          draw(currentFrame);
+        }
+      };
       im.onerror = done;
       frames[i] = im;
+      im.src = `${base}${pad(i + 1)}.webp`;
     };
     load(0);
     const t = window.setTimeout(() => { for (let i = 1; i < FILM.count; i++) load(i); }, 300);
@@ -95,28 +96,21 @@ export default function ScrollFilm() {
     fit();
     window.addEventListener("resize", fit);
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const tick = () => {
-      const d = want - cur;
-      cur = Math.abs(d) < 0.02 || reduceMotion ? want : cur + d * 0.14;
-      draw(Math.round(cur));
-      raf = Math.abs(want - cur) > 0.02 ? requestAnimationFrame(tick) : 0;
-    };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-
-    const reduce = reduceMotion;
+    const pin = q(".sf-pin")[0] as HTMLElement;
     const rail = q(".sf-rail span") as HTMLElement[];
     const gctx = gsap.context(() => {
       gsap.set(q(".sf-b .wi, .sf-c .wi"), { yPercent: 130 });
       gsap.set(q(".sf-b, .sf-c"), { autoAlpha: 0 });
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: el, start: "top top", end: "bottom bottom", scrub: reduce ? true : 0.6,
+          trigger: el,
+          start: "top top",
+          end: () => "+=" + (el.offsetHeight - pin.offsetHeight),
+          // Lenis already smooths wheel input. Keep the canvas and text on the same clock.
+          scrub: true,
           onUpdate: (s) => {
-            // film plays over the first 72% of the scroll, then holds on the finished chair
-            want = Math.min(1, s.progress / 0.72) * (FILM.count - 1);
-            kick();
-            // chapter rail: Parts (0-0.18), Assembly (0.18-0.58), Ready (0.58-0.84)
+            currentFrame = Math.round(Math.min(1, s.progress / 0.72) * (FILM.count - 1));
+            draw(currentFrame);
             const marks = [0, 0.18, 0.58, 0.84];
             rail.forEach((r, i) => {
               const p = Math.max(0, Math.min(1, (s.progress - marks[i]) / (marks[i + 1] - marks[i])));
@@ -147,16 +141,19 @@ export default function ScrollFilm() {
         .fromTo(W(".sf-c"), { yPercent: 130 }, { yPercent: 0, duration: 0.08, stagger: 0.01, ease: "power3.out" }, 0.63)
         .fromTo(q(".sf-c p, .sf-c .sf-actions"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.07, stagger: 0.02, ease: "power2.out" }, 0.7)
         // finish: the film settles into a framed card on the light page, then the next section arrives
-        .to(q(".sf-frame"), { scale: 0.86, borderRadius: 36, duration: 0.16, ease: "power2.inOut" }, 0.84)
-        .to(el, { backgroundColor: "#f3f9f6", duration: 0.16, ease: "none" }, 0.84)
-        .fromTo(q(".sf-bridge"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.08 }, 0.92);
+        .to(q(".sf-frame"), { scale: 0.86, borderRadius: 36, duration: 0.15, ease: "power2.inOut" }, 0.80)
+        .to(el, { backgroundColor: "#f3f9f6", duration: 0.15, ease: "none" }, 0.80)
+        .fromTo(q(".sf-bridge"), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.07 }, 0.88)
+        .set({}, {}, 1);
     }, el);
 
     return () => {
       window.clearTimeout(t);
       window.clearTimeout(failsafe);
       lenis()?.start();
-      cancelAnimationFrame(raf);
+      disposed = true;
+      frames.forEach((frame) => { frame.onload = frame.onerror = null; });
+      gsap.killTweensOf(loader);
       window.removeEventListener("resize", fit);
       gctx.revert();
     };
@@ -184,7 +181,7 @@ export default function ScrollFilm() {
         <div className="sf-text sf-c">
           <div className="sf-kicker"><b>03</b><i />Ready for patients</div>
           <h2><Words text="Your clinic, | *switched on.*" /></h2>
-          <p>Dental chairs, imaging, endo and sterilization — supplied, installed and serviced across Kerala.</p>
+          <p>Dental chairs, imaging, endo and sterilization - supplied across India, with installation and service support.</p>
           <div className="sf-actions">
             <a href="#story" className="btn btn-primary">Explore products <Arrow /></a>
             <a href={waLink("Hi Provident, I'd like to set up a dental clinic.")} target="_blank" rel="noopener" className="btn btn-ghost"><WaIcon /> Plan my clinic</a>

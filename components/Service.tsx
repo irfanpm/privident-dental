@@ -6,6 +6,12 @@ import { SITE, waLink } from "@/lib/site";
 import Words from "./Words";
 import { WaIcon } from "./icons";
 
+const CARE = [
+  { name: "Parts & repairs", text: "From a worn handpiece bearing to a faulty chair motor, we diagnose the problem and repair or replace the affected part.", urgency: "soon" },
+  { name: "Maintenance", text: "We check your chairs, compressors, suction units and sterilizers for wear and catch small problems before they interrupt your day.", urgency: "routine" },
+  { name: "Annual plans", text: "Plan regular service visits with an annual maintenance contract. Tell us which equipment you use and we’ll discuss what your plan covers.", urgency: "routine" },
+];
+
 const EQUIP = ["Dental chair", "Autoclave", "Compressor / suction", "X-ray / RVG", "Handpiece", "Other"];
 const URGENCY = [
   { id: "urgent", label: "Urgent", sub: "Clinic stopped" },
@@ -19,25 +25,29 @@ const OFFER = [
 ];
 
 /** Service & AMC: a dark service desk with a ticket-style request that goes out on WhatsApp. */
-export default function Service() {
+export default function Service({ preview = false }: { preview?: boolean }) {
   const root = useRef<HTMLElement>(null);
+  const [care, setCare] = useState(0);
   const [equip, setEquip] = useState(EQUIP[0]);
   const [urg, setUrg] = useState(URGENCY[1].id);
 
   useEffect(() => {
+    if (preview) return;
+    const selected = CARE.findIndex(c => c.name === new URLSearchParams(location.search).get("type"));
+    if (selected >= 0) { setCare(selected); setUrg(CARE[selected].urgency); }
     gsap.registerPlugin(ScrollTrigger);
     const el = root.current!;
     const q = gsap.utils.selector(el);
     const ctx = gsap.context(() => {
       gsap.set(q(".sd-head .wi"), { yPercent: 130 });
-      gsap.timeline({ scrollTrigger: { trigger: el, start: "top 70%" } })
+      gsap.timeline({ scrollTrigger: { trigger: q(".sd-box")[0], start: "top 70%" } })
         .fromTo(q(".sd-box"), { clipPath: "inset(6% 4% 6% 4% round 40px)" }, { clipPath: "inset(0% 0% 0% 0% round 40px)", duration: 1.2, ease: "expo.out" })
         .to(q(".sd-head .wi"), { yPercent: 0, duration: 1.1, stagger: 0.05, ease: "expo.out" }, 0.2)
         .fromTo(q(".sd-status, .sd-head p, .sd-offer li"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.07 }, 0.4)
         .fromTo(q(".sd-ticket"), { y: 60, rotation: 3, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: 1.2, ease: "expo.out" }, 0.3);
     }, el);
     return () => ctx.revert();
-  }, []);
+  }, [preview]);
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -45,6 +55,7 @@ export default function Service() {
     const u = URGENCY.find((x) => x.id === urg)!;
     const msg = [
       "🔧 Service request — Provident",
+      "Service: " + CARE[care].name,
       `Name: ${f.get("name")}`,
       `Clinic & place: ${f.get("clinic")}`,
       `Phone: ${f.get("phone")}`,
@@ -56,7 +67,26 @@ export default function Service() {
   };
 
   return (
-    <section className="sd" id="service" ref={root} aria-labelledby="sd-title">
+    <section id="service" ref={root} aria-labelledby="care-title">
+      <div className="care-scene">
+        <div className="wrap">
+          <div className="care-content">
+            <div className="care-label">Equipment service &amp; repair</div>
+            <h2 id="care-title">We service<br /><em>every part.</em></h2>
+            <div className="care-options" role="group" aria-label="Choose a service">
+              {CARE.map((item, i) => (
+                <button key={item.name} type="button" aria-pressed={care === i}
+                  onClick={() => { setCare(i); setUrg(item.urgency); }}>
+                  {item.name}
+                </button>
+              ))}
+            </div>
+            <p aria-live="polite"><span key={care}>{CARE[care].text}</span></p>
+            <a href={preview ? "/service/?type=" + encodeURIComponent(CARE[care].name) + "#service-request" : "#service-request"} className="care-action">Request service <span aria-hidden="true">{preview ? "\u2197" : "\u2193"}</span></a>
+          </div>
+        </div>
+      </div>
+      {!preview && <div className="sd" id="service-request">
       <div className="wrap">
         <div className="sd-box">
           <div className="sd-left">
@@ -75,7 +105,7 @@ export default function Service() {
 
           <form className="sd-ticket" onSubmit={submit}>
             <div className="sd-t-head">
-              <span>Service request</span>
+              <span>{CARE[care].name}</span>
               <b>Goes straight to our WhatsApp</b>
             </div>
 
@@ -111,6 +141,9 @@ export default function Service() {
           </form>
         </div>
       </div>
+      </div>
+      }
     </section>
   );
 }
+

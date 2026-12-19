@@ -6,13 +6,13 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Provident Dental Equipments | Dental Chairs, Clinic Setup & Service in Kerala",
+  title: "Provident Dental Equipments | Dental Chairs, Clinic Setup & Service in India",
   description:
-    "Provident Dental Equipments, Alappuzha — dental chairs, autoclaves, X-ray & imaging, handpieces, complete dental clinic setup, installation, training and AMC service across Kerala and India.",
-  keywords: ["dental equipment Kerala", "dental chair Alappuzha", "dental clinic setup Kerala", "dental equipment supplier India", "autoclave", "dental X-ray"],
+    "Provident Dental Equipments, Alappuzha — dental chairs, autoclaves, X-ray & imaging, handpieces, complete dental clinic setup, installation, training and AMC service for clinics across India, based in Alappuzha, Kerala.",
+  keywords: ["dental equipment Kerala", "dental chair Alappuzha", "dental clinic setup Kerala", "dental clinic setup India", "dental clinic setup India", "dental equipment supplier India", "autoclave", "dental X-ray"],
   openGraph: {
     title: "Provident Dental Equipments — Provident for future",
-    description: "From an empty room to your first patient: equipment, installation, training and service.",
+    description: "Dental equipment, clinic setup, training and service support for clinics across India.",
     images: ["/img/clinic-after.webp"],
     type: "website",
   },

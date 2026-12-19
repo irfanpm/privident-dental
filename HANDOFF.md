@@ -143,6 +143,7 @@ Taste notes from the developer (important):
 - Rail at bottom-left: Parts / Assembly / Ready, each with a fill line (`--p`).
 - At 0.84 the frame shrinks to a rounded card (scale .86, radius 36) over the mint background and a white pill "Why clinics choose Provident ↓" appears. That is the hand-off into section 2.
 - `history.scrollRestoration = "manual"`, so a reload always starts at the top of the film.
+- **Finished ending (Dec 2026):** the original clip ends with a half-built chair (open base, floating cuspidor, loose screws). Frames 68–84 (desktop and mobile) now cross-fade into a fully finished chair made from frame 84 (AI edit in Flow, aligned to the same framing). Originals are not in the repo; regenerate from the Flow clip if needed.
 
 ### 5.3 Section 2: `Trust.tsx` (`#about`)
 A kicker plus the headline "One partner | for your *whole clinic.*" and a lead paragraph. Below is a **bento grid** (4 cols × 2 rows on desktop, 2 cols on mobile):

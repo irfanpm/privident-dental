@@ -53,6 +53,8 @@ export default function Catalog() {
 
   /* anything marked data-open-catalog (Story, footer…) opens the sheet instead of scrolling */
   useEffect(() => {
+    const category = new URLSearchParams(location.search).get("category");
+    if (category && CATEGORIES.some(c => c.id === category)) openSheet(category);
     const onClick = (e: MouseEvent) => {
       const t = (e.target as HTMLElement).closest("[data-open-catalog]") as HTMLElement | null;
       if (!t) return;

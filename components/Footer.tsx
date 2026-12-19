@@ -55,19 +55,19 @@ export default function Footer() {
           <div className="fo-brand">
             <img src="/img/logo-white.png" alt="Provident Dental Equipments" width={153} height={46} />
             <em>{SITE.tagline}</em>
-            <p>Dental equipment, complete clinic setup, installation, training and service, from Alappuzha to clinics across Kerala.</p>
+            <p>Dental equipment, complete clinic setup, installation, training and service support, from Alappuzha to clinics across India.</p>
             <div className="fo-social">
               <a href={SITE.instagram} target="_blank" rel="noopener" aria-label="Provident on Instagram"><Instagram size={19} /></a>
               <a href={SITE.facebook} target="_blank" rel="noopener" aria-label="Provident on Facebook"><Facebook size={19} /></a>
             </div>
           </div>
           <nav aria-label="Footer">
-            <h5>Explore</h5>
+            <h5>Explore</h5><a href="/">Home</a>
             {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           </nav>
           <div>
             <h5>Products</h5>
-            {CATEGORIES.map((c) => <a key={c.id} href="#products" data-open-catalog={c.id}>{c.name}</a>)}
+            {CATEGORIES.map((c) => <a key={c.id} href={`/products/?category=${c.id}`}>{c.name}</a>)}
           </div>
           <div>
             <h5>Contact</h5>

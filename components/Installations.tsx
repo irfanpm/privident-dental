@@ -100,7 +100,7 @@ export default function Installations() {
           <div className="wrap ow-grid">
             <div className="ow-left">
               <div className="ow-head">
-                <div className="tr-kicker"><b>Our work</b><i />Installations across Kerala</div>
+                <div className="tr-kicker"><b>Our work</b><i />Clinic installations · India</div>
                 <h2 id="ow-title"><Words text="Clinics we've | brought to *life.*" /></h2>
               </div>
 
@@ -138,7 +138,7 @@ export default function Installations() {
                 <p>Your clinic could be <em>next.</em></p>
                 <div className="ow-next-act">
                   <a className="btn btn-light" href={waLink("Hi Provident! I'm planning a dental clinic and would like to talk about the setup.")} target="_blank" rel="noopener"><WaIcon /> Talk to us</a>
-                  <a className="ow-link" href="#planner">See packages <Arrow size={14} /></a>
+                  <a className="ow-link" href="/clinic-setup/">See packages <Arrow size={14} /></a>
                 </div>
               </div>
             </div>

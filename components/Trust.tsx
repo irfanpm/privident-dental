@@ -58,8 +58,8 @@ export default function Trust() {
             <h2 className="tr-head"><Words text="One partner | for your *whole clinic.*" /></h2>
           </div>
           <p className="tr-lead">
-            We supply, install and service dental equipment for clinics across Kerala, so you deal with one team
-            from the first chair to every service visit after it.
+            Based in Kerala, we supply dental equipment to clinics across India, with installation and service support from one team
+            from the first chair to every service visit.
           </p>
         </div>
 

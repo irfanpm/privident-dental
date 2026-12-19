@@ -2,17 +2,15 @@ import Nav from "@/components/Nav";
 import ScrollFilm from "@/components/ScrollFilm";
 import Trust from "@/components/Trust";
 import Story from "@/components/Story";
-import Catalog from "@/components/Catalog";
 import Brands from "@/components/Brands";
-import Marquee from "@/components/Marquee";
-import Installations from "@/components/Installations";
 import Planner from "@/components/Planner";
-import Process from "@/components/Process";
 import Service from "@/components/Service";
-import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Motion from "@/components/Motion";
 import Floating from "@/components/Floating";
+
+import Installations from "@/components/Installations";
+import { Enquiry } from "@/components/HomeExtras";
 
 export default function Home() {
   return (
@@ -23,14 +21,12 @@ export default function Home() {
         <ScrollFilm />
         <Trust />
         <Story />
-        <Catalog />
-        <Brands />
-        <Planner />
-        <Marquee />
+        <div className="hy-link"><a className="btn btn-light" href="/products/">Explore all products &#8599;</a></div>
+        <Planner preview />
         <Installations />
-        <Process />
-        <Service />
-        <Contact />
+        <Service preview />
+        <Brands />
+        <Enquiry />
       </main>
       <Footer />
       <Floating />
