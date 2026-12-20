@@ -6,6 +6,14 @@ import { SITE, waLink } from "@/lib/site";
 import Words from "./Words";
 import { WaIcon } from "./icons";
 
+function ServiceTool({ type = 0 }: { type?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {type === 0 ? <><path d="M14.6 6.4a5.2 5.2 0 0 0-6.8 6.8l-5 5a2 2 0 0 0 2.8 2.8l5-5a5.2 5.2 0 0 0 6.8-6.8l-3.1 3.1-3.1-3.1 3.4-2.8Z"/><path d="m17 3 4 4m-1-5-4 4M15 17l4 4"/></> : type === 1 ? <><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/><circle cx="12" cy="12" r="6"/><path d="m9.5 12 1.7 1.7 3.5-3.5"/></> : <><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></>}
+    </svg>
+  );
+}
+
 const CARE = [
   { name: "Parts & repairs", text: "From a worn handpiece bearing to a faulty chair motor, we diagnose the problem and repair or replace the affected part.", urgency: "soon" },
   { name: "Maintenance", text: "We check your chairs, compressors, suction units and sterilizers for wear and catch small problems before they interrupt your day.", urgency: "routine" },
@@ -27,9 +35,9 @@ const OFFER = [
 /** Service & AMC: a dark service desk with a ticket-style request that goes out on WhatsApp. */
 export default function Service({ preview = false }: { preview?: boolean }) {
   const root = useRef<HTMLElement>(null);
-  const [care, setCare] = useState(0);
+  const [care, setCare] = useState(1);
   const [equip, setEquip] = useState(EQUIP[0]);
-  const [urg, setUrg] = useState(URGENCY[1].id);
+  const [urg, setUrg] = useState(CARE[1].urgency);
 
   useEffect(() => {
     if (preview) return;
@@ -70,15 +78,19 @@ export default function Service({ preview = false }: { preview?: boolean }) {
     <section id="service" ref={root} aria-labelledby="care-title">
       <div className="care-scene">
         <div className="wrap care-layout">
-          <figure className="care-photo"><img src="/img/handpiece-service.webp" width={1672} height={941} alt="Illustration of precision dental handpiece repair" loading="lazy" decoding="async" /></figure>
+          <figure className="care-photo" data-photo={care === 0 ? "parts" : "chair"}>
+            <img className="care-image care-image-chair" src="/img/chair-technician-service.webp" width={1200} height={900} alt={care !== 0 ? "Illustration of a service technician repairing a dental chair in a clinic" : ""} aria-hidden={care === 0} loading={preview ? "lazy" : "eager"} decoding="async" />
+            <img className="care-image care-image-parts" src="/img/handpiece-service.webp" width={1672} height={941} alt={care === 0 ? "Illustration of precision dental handpiece repair with service tools" : ""} aria-hidden={care !== 0} loading={preview ? "lazy" : "eager"} decoding="async" />
+            <figcaption className="care-photo-note">Illustrative service photo</figcaption>
+          </figure>
           <div className="care-content">
-            <div className="care-label">Equipment service &amp; repair</div>
+            <div className="care-label"><span className="care-tool"><ServiceTool /></span>Equipment service &amp; repair</div>
             <h2 id="care-title">We service<br /><em>every part.</em></h2>
             <div className="care-options" role="group" aria-label="Choose a service">
               {CARE.map((item, i) => (
                 <button key={item.name} type="button" aria-pressed={care === i}
                   onClick={() => { setCare(i); setUrg(item.urgency); }}>
-                  {item.name}
+                  <ServiceTool type={i} /><span>{item.name}</span>
                 </button>
               ))}
             </div>

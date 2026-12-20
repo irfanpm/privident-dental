@@ -11,16 +11,17 @@ const series = (() => {
     group=cats.find(g=>g.id===cat);
     at=sku||representative?Math.max(0,group.items.findIndex(p=>p.id===(sku||representative))):(last.get(cat)??0);
     product=group.items[at];
-    auto=!sku && cat!=='chairs' && !reduced.matches;
+    auto=!sku && cat!=='chairs' && cat!=='stools' && !reduced.matches;
     last.set(cat,at);
     if(cat==='chairs')chooseChair(product.id);
   }
   function render(){
-    const chairs=group.id==='chairs';
-    const controls=chairs?
-      `<div class="finishes"><div class="swatches" role="group" aria-label="Chair colour">
-      ${chairViews.map((c,i)=>`<button type="button" data-model="${i}" aria-label="${c.finish}, ${find(c.id).name}" title="${c.finish}" style="--colour:${c.colour}"></button>`).join('')}
-      </div><div class="choice"><small>Chair colour</small><strong></strong></div></div>`:
+    const chairs=group.id==='chairs', stools=group.id==='stools', dedicated=chairs||stools;
+    const controls=dedicated?
+      `<div class="chair-options"><div class="unit-options" role="group" aria-label="${chairs?'Choose chair model':'Choose stool model'}">
+      ${group.items.map((p,i)=>`<button type="button" data-model="${i}" aria-label="${p.name}"><img src="thumb/${p.id}.webp" alt=""><span>${({'chair-chamundi-plus':'Chamundi Plus','chair-meenakshi':'Meenakshi','chair-chamundi-magic':'Magic','chair-mookambika':'Mookambika','chair-wave':'Wave','confident-surgi-stool':'Surgi','saddle-dental-stool':'Saddle','operating-stool':'Comfort'})[p.id]||p.name}</span></button>`).join('')}
+      </div>
+      ${stools?`<div class="upholstery-panel"><div class="shade-label"><span>Rexine colour</span><strong></strong></div><div class="shade-grid" role="group" aria-label="Choose upholstery colour">${upholsteryShades.map(s=>`<button type="button" data-shade="${s.id}" aria-label="${s.name} (${s.code})" title="${s.name} (${s.code})" style="--shade:${s.hex}"></button>`).join('')}</div><small class="shade-note">Actual colour may vary from screen.</small></div>`:''}</div>`:
       `<div class="model-select">
         <div class="model-row">
           <span>Model <strong></strong> / ${pad(group.items.length)}</span>
@@ -29,12 +30,12 @@ const series = (() => {
           <button data-step="1" aria-label="Next model">${icon('arrow',18)}</button>
         </div>
         <div class="model-strip" role="group" aria-label="Choose a model">
-        ${group.items.map((p,i)=>`<button data-model="${i}" aria-label="${p.name}" title="${p.name}"><img decoding="async" src="thumb/${p.id}.webp" alt=""></button>`).join('')}
+        ${group.items.map((p,i)=>`<button data-model="${i}" aria-label="${p.name}" title="${p.name}"><img decoding="async" src="thumb/${p.id}.webp" alt="">${group.id==='lights'?`<span>${p.shortLabel}</span>`:''}</button>`).join('')}
         </div>
       </div>`;
     const rows=Math.max(...group.items.map(p=>p.features.length));
-    list.innerHTML=`<section class="model-info ${chairs?'':'multiple'}" style="--rows:${rows}">
-      <div class="model-group">${group.name}</div>
+    list.innerHTML=`<section class="model-info ${dedicated?'':'multiple'}" data-category="${group.id}" style="--rows:${rows}">
+      <div class="model-group"><span>${group.name}</span></div>
       <h2 tabindex="-1"></h2>
       ${controls}
       <ul></ul>
@@ -48,11 +49,18 @@ const series = (() => {
     const facts=$('.model-info ul');
     facts.innerHTML=product.features.map(f=>`<li>${icon('check',17)}${f}</li>`).join('');
     for(const b of list.querySelectorAll('[data-model]'))b.setAttribute('aria-pressed',String(Number(b.dataset.model)===at));
-    if(group.id==='chairs') $('.choice strong').textContent=chairViews.find(c=>c.id===product.id).finish;
-    else $('.model-row strong').textContent=pad(at+1);
+    if(group.id==='stools') updateShade();
+    else if(group.id!=='chairs') $('.model-row strong').textContent=pad(at+1);
     if(!reduced.matches)for(const el of [heading,facts]){
       el.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:340,easing:'ease-out'});
     }
+  }
+  function updateShade(){
+    const shade=currentStoolShade(product.id),panel=$('.upholstery-panel');
+    panel.hidden=!shade;
+    if(!shade)return;
+    $('.shade-label strong').textContent=shade.name+' · '+shade.code;
+    for(const b of panel.querySelectorAll('[data-shade]'))b.setAttribute('aria-pressed',String(b.dataset.shade===shade.id));
   }
   function syncTimer(){
     clearTimeout(timer);
@@ -96,7 +104,12 @@ const series = (() => {
   list.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!group||!b)return;
-    if(b.hasAttribute('data-cycle')){
+    if(b.dataset.shade){
+      if(!root.classList.contains('arrived')||!currentStoolShade(product.id))return;
+      stoolShadeSelections.set(product.id,b.dataset.shade);
+      pause();updateShade();setEnd();tour.model(product);
+      $('#notice').textContent=currentStoolShade(product.id).name+' upholstery selected';
+    }else if(b.hasAttribute('data-cycle')){
       auto=!auto;
       syncTimer();
     }else if(b.dataset.step)select(at+Number(b.dataset.step));
@@ -126,7 +139,7 @@ const series = (() => {
   document.addEventListener('visibilitychange',()=>{if(group)syncTimer()});
   reduced.addEventListener('change',()=>{if(group&&reduced.matches)pause()});
   for(const event of ['pointerenter','focusin','pointerdown']){
-    $('.drawer-end').addEventListener(event,()=>{if(group && auto)pause()});
+    $('.drawer-end').addEventListener(event,()=>{if(group && auto && !(group.id==='xray' && event==='pointerenter'))pause()});
   }
   return {open,render,pause,stop,ready:syncTimer};
 })();

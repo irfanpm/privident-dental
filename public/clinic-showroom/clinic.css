@@ -25,7 +25,7 @@ em{font:italic 1em/.94 I,serif;color:var(--teal);letter-spacing:-.035em}
 .shortlist{padding-right:10px;font-size:13px}
 .shortlist b{display:grid;place-items:center;font-size:12px;font-weight:550;background:#e2f2eb;color:#0a6d59;border-radius:50%;width:26px;height:26px}
 .intro{left:var(--margin);top:49%;transform:translateY(-46%);z-index:1;width:30%;pointer-events:none}
-.intro button{pointer-events:auto}
+.intro button,.intro a{pointer-events:auto}
 h1,h2,h3{font-family:T,sans-serif;font-weight:520;line-height:.97;letter-spacing:-.055em}
 h1{font-size:min(7.55vw,13.5svh);line-height:.98;font-weight:510;letter-spacing:-.055em}
 .intro p{text-wrap:balance}

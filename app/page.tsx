@@ -2,7 +2,6 @@ import Nav from "@/components/Nav";
 import ScrollFilm from "@/components/ScrollFilm";
 import Trust from "@/components/Trust";
 import Story from "@/components/Story";
-import Brands from "@/components/Brands";
 import Planner from "@/components/Planner";
 import Service from "@/components/Service";
 import Footer from "@/components/Footer";
@@ -21,10 +20,9 @@ export default function Home() {
         <ScrollFilm />
         <Trust />
         <Story />
-        <Planner preview />
+        <Planner />
         <Installations />
         <Service preview />
-        <Brands />
         <Enquiry />
       </main>
       <Footer />

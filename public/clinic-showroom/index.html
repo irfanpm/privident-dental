@@ -6,13 +6,14 @@
   <title>Explore the clinic &middot; Provident Dental Equipments</title>
   <meta name="theme-color" content="#f3f8f4">
   <link rel="preload" as="font" crossorigin href="serif.woff2" type="font/woff2">
-  <link rel="stylesheet" href="clinic.css?v=11">
+  <link rel="stylesheet" href="clinic.css?v=23">
   <link rel="stylesheet" href="camera.css?v=11">
-  <link rel="stylesheet" href="station.css?v=11">
-  <script src="data.js?v=11" defer></script>
-  <script src="clinic.js?v=11" defer></script>
-  <script src="station.js?v=11" defer></script>
-  <script src="ai-station/manifest.js?v=11" defer></script><script src="camera.js?v=12" defer></script>
+  <link rel="stylesheet" href="station.css?v=22">
+  <script src="data.js?v=24" defer></script>
+  <script src="upholstery.js?v=21" defer></script>
+  <script src="clinic.js?v=24" defer></script>
+  <script src="station.js?v=24" defer></script>
+  <script src="ai-station/manifest.js?v=21" defer></script><script src="camera.js?v=24" defer></script>
 <script src="embed.js" defer></script>
 </head>
 <body>
@@ -24,11 +25,12 @@
     <div class="intro">
       <h1>Explore <br>the <em>clinic.</em></h1>
       <p>Tap equipment in the room or choose a category below.</p>
-      <button class="primary" type="button" data-action="all" id="browse"></button>
+      <a class="primary" href="/products/" target="_top" id="browse">Browse all products</a>
     </div>
     <section class="scene" aria-label="Explore equipment by area">
       <div class="model">
-        <img class="room-view" src="overview-teal.webp" width="1536" height="1024" fetchpriority="high" draggable="false" alt="Illustration of a dental clinic featuring representative equipment from all eight categories">
+        <img class="room-view" src="overview-teal.webp" width="1536" height="1024" fetchpriority="high" draggable="false" alt="Illustration of a dental clinic featuring representative equipment across the equipment categories">
+        <div class="xray-table" aria-hidden="true"><img src="xray-table.webp" alt="" draggable="false" decoding="async"></div>
         <svg class="lines" viewBox="0 0 1500 1000" aria-hidden="true"></svg>
         <div class="markers"></div>
       </div>
@@ -60,6 +62,7 @@
 
 </body>
 </html>
+
 
 
 

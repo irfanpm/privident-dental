@@ -40,7 +40,7 @@ export default function Story() {
 
   return (
     <section id="story" ref={section} className="clinic-story" aria-label="Explore our dental equipment">
-      <iframe ref={frame} title="Explore the Provident clinic and dental equipment" src="/clinic-showroom/?embedded=1" loading="lazy" />
+      <iframe ref={frame} title="Explore the Provident clinic and dental equipment" src="/clinic-showroom/?embedded=1&v=24" loading="lazy" />
     </section>
   );
 }

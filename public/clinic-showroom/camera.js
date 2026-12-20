@@ -14,9 +14,12 @@ const tour = (() => {
     {center:[55,32],   width:.072, fill:.52, y:.53},
     {center:[77,36],   width:.05,  fill:.44, y:.50},
     {center:[83,54],   width:.08,  fill:.55, y:.54},
+    {center:[71.4,79.5], width:.132, fill:.60, y:.50},
+    {center:[28,68],width:.14,fill:.64,y:.5},
+    {center:[38.6,33.1],width:.084,fill:.68,y:.46},
   ];
   // The surface stays put for the entire category. Only its foreground changes.
-  const surfaces=['chair','monitor','tray','counter','floor','counter','counter','tray'];
+  const surfaces=['chair','monitor','tray','counter','floor','counter','counter','tray','counter','floor','chair'];
   // Frame the complete scene, not a transparent catalogue cutout pasted onto furniture.
   const positions={
     'endo-motor-wireless':66, 'endo-motor':63, 'endo-mate-dt':78, 'endo-pace-pro':90,
@@ -56,7 +59,7 @@ const tour = (() => {
       photos.append(bg);
     }
   }
-  const sceneSource=(p)=>typeof aiStation!=='undefined'&&aiStation.has(p.id)
+  const sceneSource=(p)=>p.officialPhoto?'p/'+p.id+'.webp':typeof aiStation!=='undefined'&&aiStation.has(p.id)
     ? 'ai-station/'+p.id+'.webp'
     : (chairViews.find(c=>c.id===p.id)?.src || 'p-clinic/'+p.id+'.webp');
   let warmImage;
@@ -76,15 +79,16 @@ const tour = (() => {
     const shot=document.createElement('div');
     shot.dataset.sku=p.id;
     const chair=chairViews.some(c=>c.id===p.id)&&!cutout;
-    shot.className='model-shot '+(cutout?'catalog-shot':chair?'chair-shot':'scene-shot');
+    shot.className='model-shot '+(p.officialPhoto?'catalog-shot official-shot':cutout?'catalog-shot':chair?'chair-shot':'scene-shot');
     const img=new Image();
     img.draggable=false;
     img.fetchPriority='high';
     img.decoding='async';
-    img.alt=p.name+(cutout?'':' in a clinic concept');
+    img.alt=p.name+(cutout||p.officialPhoto?'':' in a clinic concept');
     const fallback=chair?chairViews.find(c=>c.id===p.id).src:'p-clinic/'+p.id+'.webp';
     const hasNew=typeof aiStation!=='undefined'&&aiStation.has(p.id);
-    if(hasNew){shot.className='model-shot scene-shot fixed-station';img.src='ai-station/'+p.id+'.webp';}
+    if(p.officialPhoto){img.src='p/'+p.id+'.webp';}
+    else if(hasNew){shot.className='model-shot scene-shot fixed-station';img.src='ai-station/'+p.id+'.webp';if(p.cat==='xray'||p.id.endsWith('-stool'))shot.style.setProperty('--station-image',`url("${img.src}")`);}
     else {
       img.src=fallback;
       if(!chair)img.style.objectPosition=(positions[p.id]??50)+'% 52%';
@@ -92,6 +96,7 @@ const tour = (() => {
     shot.append(img);
     const insert=()=>{
       if(version!==revision || camera.hidden)return;
+      caption.innerHTML=p.officialPhoto?'<span class="view-disclaimer official-caption">'+(p.photoCaption||'Product reference photo')+'</span>':'<span class="view-disclaimer">AI-assisted clinic visualization</span>';
       photos.querySelector('.outgoing')?.remove();
       const old=photos.querySelector('.model-shot');
       if(old)old.replaceWith(shot);
@@ -113,10 +118,14 @@ const tour = (() => {
         fade.onfinish=()=>old.remove();
       }
     };
-    if(img.complete&&img.naturalWidth)insert();
-    else img.decode().then(insert).catch(()=>{
+    const ready=()=>{const shade=currentStoolShade(p.id);if(!shade){insert();return;}const source=sceneSource(p);stoolRecolour.render(p.id,source,shade).then(src=>{if(version!==revision)return;img.src=src;img.alt=p.name+' in '+shade.name;shot.style.setProperty('--station-image',`url("${src}")`);return img.decode().then(insert);}).catch(insert);};
+    if(img.complete&&img.naturalWidth)ready();
+    else img.decode().then(ready).catch(()=>{
       if(version!==revision)return;
-      if(hasNew){
+      if(p.officialPhoto){
+        img.src='/p/'+p.id+'.webp?retry=1';
+        img.decode().then(insert).catch(()=>{if(version!==revision)return;img.src='/thumb/'+p.id+'.webp';img.decode().then(insert).catch(()=>{if(version!==revision)return;img.removeAttribute('src');img.alt=p.name+' - image unavailable';insert();});});
+      }else if(hasNew){
         shot.className='model-shot '+(chair?'chair-shot':'scene-shot');
         img.style.objectPosition=(positions[p.id]??50)+'% 52%';
         img.src=fallback;
@@ -130,7 +139,7 @@ const tour = (() => {
 
   // Each effect uses the same clock so the return trip can reverse precisely.
   function animateCamera(){
-    const stool=product.id==='operating-stool'; const frame=stool?{width:.14,fill:.64,y:.5}:frames[index], [x,y]=stool?[28,68]:areaGeometry(index);
+    const stool=product.id.endsWith('-stool'); const frame=stool?{width:.14,fill:.64,y:.5}:frames[index], [x,y]=stool?[28,68]:areaGeometry(index);
     const box=$('.scene').getBoundingClientRect(), dest=lens.getBoundingClientRect();
     const screen=camera.getBoundingClientRect(), size=Math.max(screen.width,screen.height);
     const dx=screen.left+screen.width/2-(box.left+box.width*x/100);

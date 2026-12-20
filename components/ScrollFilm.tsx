@@ -27,107 +27,142 @@ export default function ScrollFilm() {
     // portrait screens get the tall crop, everything else the wide film
     const portrait = window.innerHeight > window.innerWidth * 1.05;
     const base = portrait ? FILM.mobile : FILM.desktop;
-    const frames: HTMLImageElement[] = [];
-    let currentFrame = 0;
-    let drawn = -1;
-    let disposed = false;
+    // A small, complete film gives every scroll position a frame on a slow network.
+    // Full-resolution sheets are decoded only around the playhead.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cellW = portrait ? 600 : 1152, cellH = portrait ? 800 : 648;
+    const smallW = portrait ? 240 : 384, smallH = portrait ? 320 : 216;
+    const groupSize = 12, groupCount = FILM.count / groupSize;
+    type Sheet = ImageBitmap | HTMLImageElement;
+    type Cell = { sheet: Sheet; x: number; y: number; w: number; h: number };
+    const sheets = new Map<number, Sheet>();
+    const pending = new Set<number>();
+    const failed = new Set<number>();
+    const controller = new AbortController();
+    let preview: Sheet | null = null;
+    let currentFrame = 0, drawn = -1, version = 0, drawnVersion = -1;
+    let disposed = false, active = false, raf = 0;
+    let paint: { x: number; y: number; w: number; h: number; bg: CanvasGradient | null; top: CanvasGradient | null; bottom: CanvasGradient | null } | null = null;
 
-    const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5, 1920 / Math.max(1, cv.clientWidth));
-      cv.width = Math.round(cv.clientWidth * dpr);
-      cv.height = Math.round(cv.clientHeight * dpr);
-      drawn = -1;
-      draw(currentFrame);
-    };
-    // draw the wanted frame, or the closest one already loaded
-    const draw = (i: number) => {
-      let k = i;
-      for (let d = 0; d < FILM.count; d++) {
-        if (ready.has(i - d)) { k = i - d; break; }
-        if (ready.has(i + d)) { k = i + d; break; }
+    function release(sheet: Sheet) {
+      if ("close" in sheet) sheet.close();
+    }
+    async function loadSheet(name: string): Promise<Sheet> {
+      if (typeof createImageBitmap === "function") {
+        const response = await fetch(base + name, { signal: controller.signal, priority: name === "film-preview.webp" ? "high" : "low" });
+        if (!response.ok) throw new Error("Film sheet unavailable");
+        const blob = await response.blob();
+        try { return await createImageBitmap(blob); }
+        catch { /* Older canvas implementations can decode the same asset as an image. */ }
       }
-      const img = frames[k];
-      if (!img?.naturalWidth || k === drawn) return;
-      // tall phones: zoom out a little (up to 26% of the height) so the whole chair fits,
-      // and blend the frame's top and bottom into the scene colour instead of cropping the sides
-      const cover = Math.max(cv.width / img.naturalWidth, cv.height / img.naturalHeight);
-      const s = Math.max(cv.width / img.naturalWidth, (cv.height / img.naturalHeight) * (portrait ? 0.74 : 1));
-      const w = img.naturalWidth * s, h = img.naturalHeight * s;
-      const x = (cv.width - w) / 2, y = (cv.height - h) / 2;
+      const image = new Image();
+      image.decoding = "async";
+      image.src = base + name;
+      await image.decode();
+      return image;
+    }
+    function fit() {
+      // Keep canvas raster cost proportional to the source film, not the display DPR.
+      const dpr = Math.min(window.devicePixelRatio || 1, portrait ? 1.3 : 1.25, (portrait ? 900 : 1600) / Math.max(1, cv.clientWidth));
+      const width = Math.max(1, Math.round(cv.clientWidth * dpr));
+      const height = Math.max(1, Math.round(cv.clientHeight * dpr));
+      if (paint && cv.width === width && cv.height === height) return;
+      cv.width = width; cv.height = height;
+      const cover = Math.max(width / cellW, height / cellH);
+      const s = Math.max(width / cellW, (height / cellH) * (portrait ? 0.74 : 1));
+      const w = cellW * s, h = cellH * s, x = (width - w) / 2, y = (height - h) / 2;
+      let bg: CanvasGradient | null = null, top: CanvasGradient | null = null, bottom: CanvasGradient | null = null;
       if (s < cover) {
-        const bg = ctx2d.createLinearGradient(0, 0, 0, cv.height);
+        const f = h * .12;
+        bg = ctx2d.createLinearGradient(0, 0, 0, height);
         bg.addColorStop(0, "rgb(43,68,70)"); bg.addColorStop(1, "rgb(18,42,42)");
-        ctx2d.fillStyle = bg; ctx2d.fillRect(0, 0, cv.width, cv.height);
-      }
-      ctx2d.drawImage(img, x, y, w, h);
-      if (s < cover) {
-        const f = h * 0.12;
-        const top = ctx2d.createLinearGradient(0, y, 0, y + f);
+        top = ctx2d.createLinearGradient(0, y, 0, y + f);
         top.addColorStop(0, "rgb(43,68,70)"); top.addColorStop(1, "rgba(43,68,70,0)");
-        ctx2d.fillStyle = top; ctx2d.fillRect(0, y - 1, cv.width, f + 1);
-        const bot = ctx2d.createLinearGradient(0, y + h - f, 0, y + h);
-        bot.addColorStop(0, "rgba(18,42,42,0)"); bot.addColorStop(1, "rgb(18,42,42)");
-        ctx2d.fillStyle = bot; ctx2d.fillRect(0, y + h - f, cv.width, f + 1);
+        bottom = ctx2d.createLinearGradient(0, y + h - f, 0, y + h);
+        bottom.addColorStop(0, "rgba(18,42,42,0)"); bottom.addColorStop(1, "rgb(18,42,42)");
       }
-      drawn = k;
-    };
+      paint = { x, y, w, h, bg, top, bottom };
+      drawn = -1;
+      scheduleDraw();
+    }
+    function cell(index: number, small: boolean): Cell | null {
+      if (small) return preview ? { sheet: preview, x: index % 7 * smallW, y: Math.floor(index / 7) * smallH, w: smallW, h: smallH } : null;
+      const sheet = sheets.get(Math.floor(index / groupSize));
+      const i = index % groupSize;
+      return sheet ? { sheet, x: i % 3 * cellW, y: Math.floor(i / 3) * cellH, w: cellW, h: cellH } : null;
+    }
+    function draw() {
+      raf = 0;
+      if (disposed || !paint || (Math.abs(currentFrame - drawn) < .075 && drawnVersion === version)) return;
+      const lo = Math.floor(currentFrame), hi = Math.min(FILM.count - 1, lo + 1);
+      const fraction = reduce ? 0 : currentFrame - lo;
+      let a = cell(lo, false), b = cell(hi, false);
+      if (!a || (fraction > .025 && !b)) {
+        if (preview) { a = cell(lo, true); b = cell(hi, true); }
+        else if (!a) {
+          // Hold the last rendered image until the correct frames arrive.
+          return;
+        }
+      }
+      if (!a) return;
+      const { x, y, w, h, bg, top, bottom } = paint;
+      if (bg) { ctx2d.fillStyle = bg; ctx2d.fillRect(0, 0, cv.width, cv.height); }
+      ctx2d.globalAlpha = 1;
+      ctx2d.drawImage(a.sheet, a.x, a.y, a.w, a.h, x, y, w, h);
+      if (b && hi !== lo && fraction > .025) {
+        ctx2d.globalAlpha = fraction;
+        ctx2d.drawImage(b.sheet, b.x, b.y, b.w, b.h, x, y, w, h);
+        ctx2d.globalAlpha = 1;
+      }
+      if (top && bottom) {
+        const f = h * .12;
+        ctx2d.fillStyle = top; ctx2d.fillRect(0, y - 1, cv.width, f + 1);
+        ctx2d.fillStyle = bottom; ctx2d.fillRect(0, y + h - f, cv.width, f + 1);
+      }
+      drawn = currentFrame;
+      drawnVersion = version;
+    }
+    function scheduleDraw() {
+      if (!raf && !disposed) raf = requestAnimationFrame(draw);
+    }
 
-    // Prioritize the first visible frames, then load the rest with limited concurrency.
-    let active = false;
-    let inflight = 0;
-    const requested = new Set<number>();
-    const ready = new Set<number>();
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    const limit = connection?.saveData || /(^|slow-)2g/.test(connection?.effectiveType ?? "") ? 3 : 6;
-    const anchors = [0, 1, 2, 3, ...Array.from({ length: 13 }, (_, i) => (i + 1) * 6), FILM.count - 1];
-    const nextFrame = () => {
-      if (!requested.has(0)) return 0;
-      if (currentFrame > 0 && !requested.has(currentFrame)) return currentFrame;
-      const coarse = anchors.filter(i => i < FILM.count && !requested.has(i));
-      if (coarse.length) return coarse.reduce((a, b) => Math.abs(b - currentFrame) < Math.abs(a - currentFrame) ? b : a);
-      let best = -1;
-      for (let i = 0; i < FILM.count; i++) if (!requested.has(i) && (best < 0 || Math.abs(i - currentFrame) < Math.abs(best - currentFrame))) best = i;
-      return best;
-    };
+    let previewStarted = false;
     function pump() {
       if (disposed || !active) return;
-      while (inflight < limit) {
-        const i = nextFrame();
-        if (i < 0) break;
-        requested.add(i);
-        inflight++;
-        const im = new Image();
-        im.decoding = "async";
-        im.fetchPriority = i === 0 || i === currentFrame ? "high" : "low";
-        frames[i] = im;
-        const finish = () => {
-          if (disposed) return;
-          inflight--;
-          pump();
-        };
-        im.onload = () => {
-          im.decode().catch(() => {}).then(() => {
-            if (disposed) return;
-            if (im.naturalWidth) {
-              ready.add(i);
-              if (drawn < 0 || Math.abs(i - currentFrame) < Math.abs(drawn - currentFrame)) draw(currentFrame);
-            }
-            finish();
-          });
-        };
-        im.onerror = finish;
-        im.src = base + pad(i + 1) + ".webp";
+      if (!previewStarted) {
+        previewStarted = true;
+        loadSheet("film-preview.webp").then(sheet => {
+          if (disposed) { release(sheet); return; }
+          preview = sheet; version++; scheduleDraw();
+        }).catch(() => {});
+      }
+      const group = Math.floor(currentFrame / groupSize);
+      // Keep the current and neighbouring sheets, preserving the exact picture on reversal.
+      const wanted = [group, group + 1, group - 1].filter(g => g >= 0 && g < groupCount);
+      for (const [g, sheet] of sheets) {
+        if (!wanted.includes(g)) { sheets.delete(g); release(sheet); }
+      }
+      for (const g of wanted) {
+        if (pending.size >= 2) break;
+        if (sheets.has(g) || pending.has(g) || failed.has(g)) continue;
+        pending.add(g);
+        loadSheet("film-sheet-" + g + ".webp").then(sheet => {
+          if (disposed) { release(sheet); return; }
+          sheets.set(g, sheet); version++; scheduleDraw();
+        }).catch(() => { failed.add(g); }).finally(() => {
+          pending.delete(g);
+          if (!disposed) pump();
+        });
       }
     }
     const observer = new IntersectionObserver(([entry]) => {
       active = entry.isIntersecting;
-      if (active) pump();
+      if (active) { pump(); scheduleDraw(); }
     }, { rootMargin: "160px 0px" });
     observer.observe(el);
 
     fit();
     window.addEventListener("resize", fit);
-
     const pin = q(".sf-pin")[0] as HTMLElement;
     const rail = q(".sf-rail span") as HTMLElement[];
     const gctx = gsap.context(() => {
@@ -138,21 +173,28 @@ export default function ScrollFilm() {
           trigger: el,
           start: "top top",
           end: () => "+=" + (el.offsetHeight - pin.offsetHeight),
-          // Lenis already smooths wheel input. Keep the canvas and text on the same clock.
-          scrub: true,
-          onUpdate: (s) => {
-            currentFrame = Math.round(Math.min(1, s.progress / 0.72) * (FILM.count - 1));
-            draw(currentFrame);
-            pump();
-            const marks = [0, 0.18, 0.58, 0.84];
-            rail.forEach((r, i) => {
-              const p = Math.max(0, Math.min(1, (s.progress - marks[i]) / (marks[i + 1] - marks[i])));
-              r.style.setProperty("--p", String(p));
-              r.classList.toggle("on", s.progress >= marks[i] && s.progress < marks[i + 1]);
-            });
-          },
+          // Ease short wheel/touch jumps. Text, rail and film share this one playhead.
+          scrub: reduce ? true : 0.28,
         },
       });
+      const playhead = { progress: 0 };
+      let railIndex = -1;
+      let lastGroup = -1;
+      tl.to(playhead, { progress: 1, duration: 1, ease: "none", onUpdate: () => {
+        const p = playhead.progress;
+        currentFrame = Math.min(1, p / 0.72) * (FILM.count - 1);
+        scheduleDraw();
+        const group = Math.floor(currentFrame / groupSize);
+        if (group !== lastGroup) { lastGroup = group; pump(); }
+        const marks = [0, .18, .58, .84];
+        const index = p < marks[1] ? 0 : p < marks[2] ? 1 : p < marks[3] ? 2 : -1;
+        rail.forEach((r, i) => {
+          const progress = Math.max(0, Math.min(1, (p - marks[i]) / (marks[i + 1] - marks[i])));
+          r.style.setProperty("--p", String(progress));
+          if (railIndex !== index) r.classList.toggle("on", index === i);
+        });
+        railIndex = index;
+      } }, 0);
       // timeline length = 1 so positions read as scroll progress
       const W = (sel: string) => q(`${sel} .wi`);
       tl.to(q(".sf-hint"), { opacity: 0, duration: 0.04 }, 0.01)
@@ -183,7 +225,10 @@ export default function ScrollFilm() {
     return () => {
       observer.disconnect();
       disposed = true;
-      frames.forEach((frame) => { frame.onload = frame.onerror = null; });
+      controller.abort();
+      if (raf) cancelAnimationFrame(raf);
+      sheets.forEach(release);
+      if (preview) release(preview);
       window.removeEventListener("resize", fit);
       gctx.revert();
     };
@@ -233,3 +278,4 @@ export default function ScrollFilm() {
     </section>
   );
 }
+

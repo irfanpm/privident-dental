@@ -2,16 +2,15 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { NAV, SITE, waLink } from "@/lib/site";
+import { NAV, SITE } from "@/lib/site";
 import { CATEGORIES } from "@/lib/products";
-import Words from "./Words";
-import { Phone, WaIcon, Instagram, Facebook } from "./icons";
+import { Instagram, Facebook } from "./icons";
 
 /* eslint-disable @next/next/no-img-element */
 
 const WORD = "PROVIDENT";
 
-/** Closing call to action, links, and a giant wordmark that rises letter by letter. */
+/** Site links and a giant wordmark that rises letter by letter. */
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
 
@@ -20,10 +19,6 @@ export default function Footer() {
     const el = root.current!;
     const q = gsap.utils.selector(el);
     const ctx = gsap.context(() => {
-      gsap.set(q(".fo-cta .wi"), { yPercent: 130 });
-      gsap.timeline({ scrollTrigger: { trigger: el, start: "top 75%" } })
-        .to(q(".fo-cta .wi"), { yPercent: 0, duration: 1.1, stagger: 0.05, ease: "expo.out" })
-        .fromTo(q(".fo-cta-act > *"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, 0.3);
       gsap.fromTo(q(".fo-word span"), { yPercent: 110 }, {
         yPercent: 0, duration: 1.2, stagger: 0.05, ease: "expo.out",
         scrollTrigger: { trigger: q(".fo-word")[0], start: "top 98%" },
@@ -40,17 +35,6 @@ export default function Footer() {
   return (
     <footer className="fo" ref={root}>
       <div className="wrap">
-        <div className="fo-cta">
-          <h2><Words text="Let's build your | *clinic.*" /></h2>
-          <div className="fo-cta-act">
-            <p>Tell us about your space or the equipment you need. We&apos;ll take it from there.</p>
-            <div>
-              <a className="btn btn-wa" href={waLink("Hi Provident! I'd like to talk about my clinic.")} target="_blank" rel="noopener"><WaIcon /> WhatsApp us</a>
-              <a className="btn fo-call" href={`tel:${SITE.phoneRaw}`}><Phone /> {SITE.phone}</a>
-            </div>
-          </div>
-        </div>
-
         <div className="fo-cols">
           <div className="fo-brand">
             <img src="/img/logo-white.webp" alt="Provident Dental Equipments" width={153} height={46} />

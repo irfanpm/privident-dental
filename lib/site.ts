@@ -138,7 +138,7 @@ export const INSTALLS = [
 
 export const PROCESS = [
   { n: "01", title: "Consult & plan", text: "We visit your space, understand your practice and plan the layout, plumbing, power and air lines.", gets: ["Site visit", "Layout plan", "Equipment advice"] },
-  { n: "02", title: "Tailored proposal", text: "A clear equipment list and quote that fits your budget — no surprises later.", gets: ["Itemised quote", "Package options", "Brand choices"] },
+  { n: "02", title: "Tailored proposal", text: "A clear equipment list and quote that fits your budget - no surprises later.", gets: ["Itemised quote", "Equipment options", "Model choices"] },
   { n: "03", title: "Deliver & install", text: "Our technicians deliver, install and test every unit in your clinic.", gets: ["Delivery", "Installation", "Testing on site"] },
   { n: "04", title: "Train & support", text: "Hands-on training for you and your team, then warranty, AMC and quick service calls.", gets: ["Staff training", "Warranty support", "AMC & service"] },
 ];
@@ -155,9 +155,12 @@ export const FAQ = [
     /public/brands/<id>.svg (or .png) and setting `logo`; without it the name is set as a wordmark. */
 export const BRANDS: { id: string; name: string; origin?: string; logo?: string; specialty?: string; products: string[]; style?: "serif" | "wide" | "bold" }[] = [
   { id: "nsk", name: "NSK", origin: "Japan", logo: "/brands/nsk.png", specialty: "Handpieces & motors", products: ["endo-mate-dt", "straight-handpiece"], style: "wide" },
-  { id: "woodpecker", name: "Woodpecker", origin: "China", logo: "/brands/woodpecker-mark.png", specialty: "Endodontics & restorative", products: ["apex-locator", "endo-motor", "curing-light"], style: "bold" },
-  { id: "vatech", name: "Vatech", origin: "Korea", logo: "/brands/vatech-mark.png", specialty: "Dental imaging", products: ["rvg-sensor"], style: "wide" },
+  { id: "woodpecker", name: "Woodpecker", origin: "China", logo: "/brands/woodpecker-mark.png", specialty: "Endodontics & restorative", products: ["apex-locator", "endo-motor", "curing-light", "woodpecker-ai-ray", "i-sensor"], style: "bold" },
+  { id: "vatech", name: "Vatech", origin: "Korea", logo: "/brands/vatech-mark.png", specialty: "Dental imaging", products: ["rvg-sensor", "vatech-ezsensor"], style: "wide" },
   { id: "codyson", name: "Codyson", logo: "/brands/codyson.png", specialty: "Ultrasonic cleaning", products: ["ultrasonic-cleaner"], style: "serif" },
   /* Galaxy: the only logo found was a blurry catalogue scan, so the name is set as a wordmark until the client sends a clean file */
   { id: "galaxy", name: "Galaxy", specialty: "Clinic infrastructure", products: ["suction-system"], style: "bold" },
+  { id: "confident", name: "Confident", origin: "India", logo: "/brands/confident.png", specialty: "Dental chairs & equipment", products: ["chair-chamundi-plus", "chair-chamundi-magic", "chair-meenakshi", "chair-mookambika", "chair-wave", "confident-surgi-stool", "confident-digital-arch-3ds"], style: "bold" },
+  { id: "marathon", name: "Marathon", origin: "Korea", logo: "/brands/marathon.png", specialty: "Lab micromotors", products: ["marathon-micromotor"], style: "bold" },
+  { id: "waldent", name: "Waldent", origin: "India", logo: "/brands/waldent.png", specialty: "Dental instruments", products: ["waldent-intraoral-camera"], style: "bold" },
 ];

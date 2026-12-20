@@ -151,6 +151,9 @@
 .canvas[data-highlight="4"] .hotspot[data-area="4"],
 .canvas[data-highlight="5"] .hotspot[data-area="5"],
 .canvas[data-highlight="6"] .hotspot[data-area="6"],
+.canvas[data-highlight="8"] .hotspot[data-area="8"],
+.canvas[data-highlight="9"] .hotspot[data-area="9"],
+.canvas[data-highlight="10"] .hotspot[data-area="10"],
 .canvas[data-highlight="7"] .hotspot[data-area="7"]{
   border-color:#fff9;background:#f3fff01a;box-shadow:0 0 0 2px #1a5d4b77,0 4px 20px #152f1720;z-index:3;
 }
@@ -162,12 +165,15 @@
 .canvas[data-highlight="4"] .hotspot[data-area="4"] .hotspot-tip,
 .canvas[data-highlight="5"] .hotspot[data-area="5"] .hotspot-tip,
 .canvas[data-highlight="6"] .hotspot[data-area="6"] .hotspot-tip,
+.canvas[data-highlight="8"] .hotspot[data-area="8"] .hotspot-tip,
+.canvas[data-highlight="9"] .hotspot[data-area="9"] .hotspot-tip,
+.canvas[data-highlight="10"] .hotspot[data-area="10"] .hotspot-tip,
 .canvas[data-highlight="7"] .hotspot[data-area="7"] .hotspot-tip{opacity:1;visibility:visible;translate:-50% 0}
 .hotspot[data-area="0"]{z-index:0}
 .hotspot[data-area="2"],.hotspot[data-area="5"],.hotspot[data-area="6"],.hotspot[data-area="7"]{z-index:2}
 .category-rail{
   position:absolute;z-index:2;left:var(--margin);right:var(--margin);bottom:4.5%;
-  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;
+  display:grid;grid-template-columns:repeat(var(--area-count,11),minmax(0,1fr));gap:0;
   background:#fafffacc;border:1px solid #1c584722;border-radius:18px;
   box-shadow:0 12px 36px #1b3e2e09;backdrop-filter:blur(10px);overflow:hidden;
   transition:opacity .2s,visibility .2s;
@@ -196,10 +202,10 @@
 @media(max-width:760px),(max-aspect-ratio:10/11){
   .scene,.expanded .scene,.is-open:not(.touring) .scene{top:auto;width:min(96vw,75svh)}
   .intro{top:auto}
-  .category-rail{position:relative;inset:auto;width:100%;flex:none;order:4;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:14px}
+  .category-rail{position:relative;inset:auto;width:100%;flex:none;order:4;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:14px}
   .category-link{padding:9px 7px;min-height:53px;justify-content:flex-start}
-  .category-link:nth-child(4){border-right:0}
-  .category-link:nth-child(-n+4){border-bottom:1px solid #164e3c18}
+  .category-link:nth-child(3n){border-right:0}
+  .category-link:nth-child(-n+6){border-bottom:1px solid #164e3c18}
   .category-link strong{font-size:11px}
   .category-link small{font-size:9px}
   .category-link svg{display:none}
@@ -217,8 +223,83 @@
 .canvas[data-highlight="4"] .stool-hotspot:not(:hover):not(:focus-visible){border-color:transparent;background:transparent;box-shadow:none}
 .canvas[data-highlight="4"] .stool-hotspot:not(:hover):not(:focus-visible) .hotspot-tip{opacity:0;visibility:hidden}
 
+/* Ninth station: a separate portable X-ray table in the room, with the same
+   camera/selection behaviour regardless of the selected chair finish. */
+.xray-table{position:absolute;left:64.5%;top:66%;width:13.8%;height:26%;pointer-events:none;z-index:1}
+.xray-table img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(2px 5px 3px #654b332b)}
+.markers{z-index:2}
+.markers .hotspot[data-area="8"]{z-index:3}
+.category-link[data-area="8"]{background:#edf6ef}
+.category-link[data-area="8"]:is(:hover,:focus-visible){background:#dcefe5}
+.model-info[data-category="xray"] .model-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.model-info[data-category="xray"] .model-strip button{width:100%;max-width:none;aspect-ratio:1.45;max-height:66px}
+.photos[data-category="xray"] .scene-shot img{object-position:center 50%}
+.photos[data-category="xray"] .model-shot[data-sku="alerio-dc-optima"]{background:#e9ddcc;isolation:isolate}
+.photos[data-category="xray"] .model-shot[data-sku="alerio-dc-optima"]::before{content:'';position:absolute;inset:0;background:var(--station-image) center/cover;filter:blur(24px);transform:scale(1.1);opacity:.78}
+.photos[data-category="xray"] .model-shot[data-sku="alerio-dc-optima"] img{object-fit:contain}
+@media(max-width:760px),(max-aspect-ratio:10/11){
+  .model-info[data-category="xray"] .model-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .model-info[data-category="xray"] .model-strip button{aspect-ratio:1;min-height:38px}
+  .category-link{min-height:47px}
+}
+
 /* Embedded viewport: keep the tour controls and enquiry footer accessible
    on shorter phone screens. The room overview may scroll naturally. */
 @media (max-height: 520px) and (orientation: landscape) {
   .canvas.touring { min-height: 100svh; }
 }
+
+.model-group{flex-wrap:wrap;gap:8px 10px}.model-group:before{flex-shrink:0}.model-brand{border:1px solid #aac9be;border-radius:99px;padding:5px 9px;letter-spacing:.07em;font-size:10px;font-weight:650;color:#155f50;line-height:1.2}
+
+/* Dental chair finishes and optional stool models */
+.chair-options{display:grid;gap:13px}.stool-options{display:grid;gap:8px}.stool-options>small{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#4e6e62;font-weight:600}.stool-models{display:flex;gap:8px}.stool-models button{display:flex;align-items:center;gap:9px;padding:5px 10px 5px 5px;min-width:0;border:var(--rule);border-radius:10px;background:#fff;font-size:12px;font-weight:550;color:var(--ink)}.stool-models button img{width:44px;height:44px;object-fit:cover;border-radius:6px}.stool-models button[aria-pressed=true]{border-color:var(--teal);background:#edf6f2;box-shadow:0 0 0 1px var(--teal)}.stool-models button:hover{background:#edf6f2}.photos[data-category="stools"] .model-shot[data-sku$="-stool"] img{object-position:50% 50%}
+@media(max-width:760px),(max-aspect-ratio:10/11){.chair-options{gap:8px}.stool-options{gap:5px}.stool-models button img{width:34px;height:34px}.stool-models button{padding:4px 9px 4px 4px}}
+
+.photos[data-category="stools"] .model-shot[data-sku$="-stool"]{background:#e9ddcc;isolation:isolate}.photos[data-category="stools"] .model-shot[data-sku$="-stool"]::before{content:"";position:absolute;inset:0;background:var(--station-image) center/cover;filter:blur(24px);transform:scale(1.08);opacity:.8}.photos[data-category="stools"] .model-shot[data-sku$="-stool"] img{object-fit:contain}
+
+/* Separate chair model and rexine shade choices: 14 manufacturer shades. */
+.unit-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.unit-options button{display:flex;align-items:center;flex-direction:column;gap:3px;padding:5px 4px 6px;border:var(--rule);border-radius:11px;min-width:0;background:white;color:var(--ink);font-size:11px;font-weight:600;line-height:1.15}
+.unit-options img{width:100%;height:42px;object-fit:contain}
+.unit-options button[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal);background:#edf6f2}
+.upholstery-panel{display:grid;gap:7px}.upholstery-panel[hidden]{display:none}
+.shade-label{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#4e6e62}
+.shade-label span{text-transform:uppercase;letter-spacing:.11em;font-size:10px;font-weight:600}
+.shade-label strong{font-size:12px;font-weight:650;color:var(--ink);text-align:right}
+.shade-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.shade-grid button{position:relative;display:grid;place-items:center;aspect-ratio:1.4;min-height:28px;border:1px solid #c5d5ce;border-radius:8px;background:var(--shade)}
+.shade-grid button[aria-pressed=true]{outline:2px solid var(--teal);outline-offset:2px}
+.shade-grid button[aria-pressed=true]::after{content:"";width:11px;height:6px;border:solid white;border-width:0 0 2px 2px;transform:rotate(-45deg);filter:drop-shadow(0 1px 2px #193b32)}
+.shade-note{font-size:10px;color:#576f66}
+.touring .model-info[data-category="chairs"]{gap:clamp(12px,2.1vh,25px)}
+@media(max-width:760px),(max-aspect-ratio:10/11){
+  .unit-options img{height:31px}.unit-options button{font-size:10px;padding:4px 3px}
+  .shade-grid button{min-height:26px;max-height:34px}.shade-grid{gap:5px}
+  .shade-label strong{font-size:11px}.shade-note{font-size:9px}
+  .touring .model-info[data-category="chairs"]{gap:10px}
+}
+
+@media(max-width:760px),(max-aspect-ratio:10/11){.category-rail .category-link:last-child{grid-column:1/-1;border-top:1px solid #164e3c18}}
+
+.touring .model-info[data-category="stools"]{gap:clamp(12px,2.1vh,25px)}
+@media(max-width:760px),(max-aspect-ratio:10/11){.touring .model-info[data-category="stools"]{gap:10px}}
+
+/* Manufacturer reference photos for new chair models. */
+.photos .official-shot{background:#fafafa}
+.photos .official-shot img{width:92%;height:82%;inset:9% 4%;object-fit:contain}
+.caption .official-caption{color:#285e51;text-shadow:none;background:#f4faf6;border:1px solid #c5d8ce;border-radius:999px;padding:6px 10px}
+
+/* Expanded model groups use a consistent thumbnail grid. */
+.model-info:is([data-category="imaging"],[data-category="handpieces"],[data-category="sterilization"]) .model-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.model-info:is([data-category="imaging"],[data-category="handpieces"],[data-category="sterilization"]) .model-strip button{width:100%;max-width:none;aspect-ratio:1.45;max-height:66px}
+@media(max-width:760px),(max-aspect-ratio:10/11){.model-info:is([data-category="imaging"],[data-category="handpieces"],[data-category="sterilization"]) .model-strip{gap:4px}.model-info:is([data-category="imaging"],[data-category="handpieces"],[data-category="sterilization"]) .model-strip button{aspect-ratio:1.25;min-height:38px;max-height:48px}}
+
+/* Overhead lamp has its own hit target and five selectable models. */
+.markers .hotspot[data-area="10"]{z-index:4}
+.model-info[data-category="lights"] .model-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.model-info[data-category="lights"] .model-strip button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;max-width:none;aspect-ratio:auto;padding:5px 4px;color:var(--ink)}
+.model-info[data-category="lights"] .model-strip img{position:static;width:100%;height:42px;object-fit:contain}
+.model-info[data-category="lights"] .model-strip span{font-size:11px;font-weight:600;line-height:1.15;white-space:nowrap}
+@media(max-width:760px),(max-aspect-ratio:10/11){.category-rail{grid-template-columns:repeat(6,minmax(0,1fr))}.category-rail .category-link{grid-column:span 2}.category-rail .category-link:nth-last-child(-n+2){grid-column:span 3;border-top:1px solid #164e3c18}.category-rail .category-link:nth-child(n+7):nth-child(-n+9){border-bottom:0}.model-info[data-category="lights"] .model-strip img{height:30px}.model-info[data-category="lights"] .model-strip span{font-size:10px}.model-info[data-category="lights"] .model-strip{gap:4px}}
+
+.spare-catalog-link { display:flex; margin: 12px 0 16px; width:100%; justify-content:space-between; text-decoration:none; }

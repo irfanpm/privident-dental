@@ -11,10 +11,11 @@ export default function Motion() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let lenis: Lenis | null = null;
+    let raf: ((t: number) => void) | undefined;
     if (!reduce) {
       lenis = new Lenis({ duration: 1.15, smoothWheel: true });
       lenis.on("scroll", ScrollTrigger.update);
-      const raf = (t: number) => lenis!.raf(t * 1000);
+      raf = (t: number) => lenis!.raf(t * 1000);
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
       (window as any).__lenis = lenis;
@@ -36,18 +37,20 @@ export default function Motion() {
       if (!a) return;
       const id = a.getAttribute("href")!;
       if (id.length < 2) return;
-      const target = document.querySelector(id);
+      const target = document.getElementById(decodeURIComponent(id.slice(1)));
       if (!target) return;
       e.preventDefault();
-      if (lenis) lenis.scrollTo(target as HTMLElement, { offset: -20 });
-      else target.scrollIntoView({ behavior: "smooth" });
+      if (lenis) lenis.scrollTo(target, { offset: -20 });
+      else target.scrollIntoView({ behavior: reduce ? "instant" : "smooth" });
     };
     document.addEventListener("click", onClick);
 
     return () => {
       document.removeEventListener("click", onClick);
       ctx.revert();
+      if (raf) gsap.ticker.remove(raf);
       lenis?.destroy();
+      if ((window as any).__lenis === lenis) delete (window as any).__lenis;
     };
   }, []);
   return null;

@@ -3,6 +3,20 @@ const $ = s => document.querySelector(s);
 const root = $('.canvas'), drawer = $('.drawer'), list = $('.drawer-body');
 const products = cats.flatMap(g => g.items);
 const find = id => products.find(p => p.id === id);
+// A temporary preview-server or network failure should not leave a broken icon.
+// Keep every fallback tied to the very same product, never a different model.
+document.addEventListener('error', event => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement)) return;
+  const url = new URL(img.src, location.href);
+  const match = url.pathname.match(/^(?:\/clinic-showroom)?\/thumb\/([^/]+)\.webp$/);
+  if (!match || !find(match[1])) return;
+  const attempt = Number(img.dataset.retry || '0');
+  const id = match[1];
+  const alternatives = [`/thumb/${id}.webp?retry=1`, `/clinic-showroom/thumb/${id}.webp?retry=2`];
+  if (attempt < alternatives.length) { img.dataset.retry = String(attempt+1); img.src = alternatives[attempt]; }
+  else { img.alt = 'Image unavailable'; img.removeAttribute('src'); }
+}, true);
 const iconPaths = {
   bookmark: 'M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17L6 21Z',
   arrow: 'M5 12H19M13 6L19 12L13 18',
@@ -31,7 +45,10 @@ const areas = [
   {name:'Clinic essentials', short:'Clinic essentials', cats:['infrastructure'], spot:[83.3,69], hit:[15,21], hero:'dental-trolley'},
   {name:'Endodontics', short:'Endodontics', cats:['endo'], spot:[55,30], hit:[6,16], hero:'endo-motor-wireless'},
   {name:'Restorative', short:'Restorative', cats:['restorative'], spot:[77.6,36.6], hit:[6.4,14], hero:'curing-light'},
-  {name:'Surgery & laser', short:'Surgery & laser', cats:['surgery'], spot:[83.3,53], hit:[9,14], hero:'laser-lx16'}
+  {name:'Surgery & laser', short:'Surgery & laser', cats:['surgery'], spot:[83.3,53], hit:[9,14], hero:'laser-lx16'},
+  {name:'X-ray & RVG', short:'X-ray & RVG', cats:['xray'], spot:[71.4,79.5], hit:[13.8,26], hero:'woodpecker-ai-ray'},
+  {name:'Dental stools',short:'Dental stools',cats:['stools'],spot:[28,68],hit:[14,31],hero:'confident-surgi-stool'},
+  {name:'Dental operating lights',short:'Operating lights',cats:['lights'],spot:[38.6,33.1],hit:[9.6,9.4],hero:'light-6-round'}
 ];
 const compact = window.matchMedia('(max-width: 760px), (max-aspect-ratio: 10/11)');
 let view = null, product = null, query = '', filter = '', scroll = 0, origin, expanded = false;
@@ -39,7 +56,7 @@ let saved = new Set();
 const key = 'provident-clinic-shortlist-v1';
 try {saved = new Set(JSON.parse(localStorage.getItem(key) || '[]').filter(find));} catch {}
 $('#catCount').textContent = cats.length + ' categories';
-$('#browse').innerHTML = `Browse all ${products.length} products ${icon('arrow',21)}`;
+$('#browse').innerHTML = `Browse all products ${icon('arrow',21)}`;
 const jump=$('#areaSelect');
 jump.innerHTML='<option value="" disabled selected>Choose a category</option>'+areas.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('');
 jump.onchange=()=>{const area=jump.value; jump.value=''; show(area,jump);};
@@ -50,10 +67,12 @@ const chairViews = [
   {id:'chair-meenakshi',src:'overview-blue.webp',colour:'#1282c3',finish:'Ocean blue'},
   {id:'chair-chamundi-magic',src:'overview-red.webp',colour:'#c22a32',finish:'Ruby red'}
 ];
-let chairId=chairViews[0].id;
+let chairId=chairViews[0].id, roomChairId=chairId;
 function chooseChair(id) {
-  if(chairId===id||!chairViews.some(c=>c.id===id))return;
+  if(find(id)?.cat!=='chairs')return;
   chairId=id;
+  if(!chairViews.some(c=>c.id===id)||roomChairId===id)return;
+  roomChairId=id;
   const image=$('.room-view');
   image.src=chairViews.find(c=>c.id===id).src;
   image.alt='Clinic concept featuring the '+find(id).name;
@@ -79,7 +98,7 @@ function setExpanded(next) {
 }
 setExpanded(false);
 
-function roomVariant(){return chairId==='chair-meenakshi'?'blue':chairId==='chair-chamundi-magic'?'red':'teal';}
+function roomVariant(){return roomChairId==='chair-meenakshi'?'blue':roomChairId==='chair-chamundi-magic'?'red':'teal';}
 function areaGeometry(i){
   const a=areas[i];
   return (typeof overviewGeometry!=='undefined'&&overviewGeometry[roomVariant()]?.[i])||[...a.spot,...a.hit];
@@ -87,11 +106,12 @@ function areaGeometry(i){
 function positionHotspots(){
   $('.markers').innerHTML=areas.map((a,i)=>{
     const [cx,cy,cw,ch]=areaGeometry(i);
-    return `<button type="button" class="hotspot" data-action="area" data-area="${i}" style="--hx:${cx}%;--hy:${cy}%;--hw:${cw}%;--hh:${ch}%" aria-label="Explore ${a.name}"><span class="hotspot-indicator" aria-hidden="true"></span><span class="hotspot-tip">${a.name} ${icon('out',13)}</span></button>`;
-  }).join('')+'<button type="button" class="hotspot stool-hotspot" data-action="area" data-area="4" data-sku="operating-stool" style="--hx:28%;--hy:68%;--hw:14%;--hh:31%" aria-label="Explore operating stool"><span class="hotspot-tip">Operating stool</span></button>';
+    return `<button type="button" class="hotspot${a.cats[0]==='stools'?' stool-hotspot':''}" data-action="area" data-area="${i}" style="--hx:${cx}%;--hy:${cy}%;--hw:${cw}%;--hh:${ch}%" aria-label="Explore ${a.name}"><span class="hotspot-indicator" aria-hidden="true"></span><span class="hotspot-tip">${a.name} ${icon('out',13)}</span></button>`;
+  }).join('');
 }
 positionHotspots();
 $('.lines').replaceChildren();
+$('.category-rail').style.setProperty('--area-count',areas.length);
 $('.category-rail').innerHTML=areas.map((a,i)=>{
   const count=cats.find(c=>c.id===a.cats[0]).items.length;
   return `<button type="button" class="category-link" data-action="area" data-area="${i}" aria-label="${a.name}, ${count} models"><span><small>${count} models</small><strong>${a.short}</strong></span>${icon('out',14)}</button>`;
@@ -143,14 +163,14 @@ function renderList(){
     ${g.items.map(p=>`<div class="result">
       <button class="item" data-action="detail" data-id="${p.id}" ${p.id===chairId?'aria-current="true"':''}>
         <span class="product-pic"><img loading="lazy" decoding="async" src="thumb/${p.id}.webp" alt=""></span>
-        <span class="desc"><strong>${p.name.replace(' Chair Unit','')}</strong><small>${p.id===chairId?'Shown in the room':p.features[p.cat==='chairs'?1:0]}</small></span>
+        <span class="desc"><strong>${p.name.replace(' Chair Unit','')}</strong><small>${p.id===roomChairId?'Shown in the room':p.features[p.cat==='chairs'?1:0]}</small></span>
         ${icon('next',15)}
       </button>${saveButton(p)}
     </div>`).join('')}</section>`).join('');
 }
 function setEnd() {
   const count=saved.size;
-  const msg=product ? 'Hello Provident, could you share the price and details for the '+product.name+'?' :
+  const msg=product ? 'Hello Provident, could you share the price and details for the '+product.name+(currentStoolShade(product.id)?' in '+currentStoolShade(product.id).name+' (shade '+currentStoolShade(product.id).code+')':'')+'?' :
     view==='saved' ? 'Hello Provident, could you send a quote for the following equipment?\n'+[...saved].map(id=>'• '+find(id).name).join('\n') :
     'Hello Provident, could you help me choose equipment for my clinic'+(areas[view]?'? I am interested in '+areas[view].name.toLowerCase()+'.':'?');
   const request=product ? 'Ask price on WhatsApp' : view==='saved'?'Get quote on WhatsApp':'Ask on WhatsApp';
@@ -177,7 +197,7 @@ function draw(){
     const p=product;
     list.innerHTML=`<div class="detail">
       <div class="hero-product"><img src="p/${p.id}.webp" alt="${p.name}">
-        <button data-action="photo" class="light" aria-pressed="false">View in clinic ${icon('box',16)}</button>
+        ${p.clinic?`<button data-action="photo" class="light" aria-pressed="false">View in clinic ${icon('box',16)}</button>`:''}
       </div>
       <div class="sub">${cats.find(g=>g.id===p.cat).name}</div>
       <h2 tabindex="-1">${textHeading(p.name.replace(' Chair Unit',''))}</h2>
@@ -186,6 +206,7 @@ function draw(){
   } else {
     const heading=view==='saved'?'My shortlist':'All products';
     list.innerHTML=`<h2 tabindex="-1">${textHeading(heading)}</h2>
+      ${view==='all'?'<a class="primary spare-catalog-link" href="/products/?category=spares" target="_top">Browse dental spare parts ↗</a>':''}
       ${view==='all'?`<div class="filters">
         <label>${icon('search',17)}<input type="search" placeholder="Search equipment" aria-label="Search equipment"></label>
         <select aria-label="Filter by category"><option value="">All categories</option>${cats.map(g=>`<option value="${g.id}">${g.name}</option>`).join('')}</select></div>`:''}

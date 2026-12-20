@@ -8,7 +8,7 @@ import Words from "./Words";
 type T = { value: number; suffix: string; placeholder: string; label: string };
 const Num = ({ t }: { t: T }) => (
   <>
-    {t.value > 0 ? <span className="tr-num" data-to={t.value}>0</span> : <span className="tr-num tr-ph">{t.placeholder}</span>}
+    {t.value > 0 ? <span className="tr-num" data-to={t.value}>{t.value}</span> : <span className="tr-num tr-ph">{t.placeholder}</span>}
     {t.suffix && <em>{t.suffix}</em>}
   </>
 );
@@ -66,12 +66,13 @@ export default function Trust() {
         <div className="tr-bento">
           {/* 1 · big photo tile */}
           <article className="tb tb-photo">
-            <img src="/img/install-hero.webp" alt="A dental clinic set up by Provident" loading="lazy" />
+            <img src="/img/chamundi-trust.webp" alt="AI-assisted clinic visualization featuring the Chamundi Plus dental chair" loading="lazy" decoding="async" />
             <div className="tb-shade" />
             <span className="tb-tag">Installations</span>
             <div className="tb-body">
               <div className="tb-fig"><Num t={TRUST[1]} /></div>
               <p>{TRUST[1].label} across {SITE.serviceArea}.</p>
+              <small className="tb-photo-note">AI-assisted clinic visualization</small>
             </div>
           </article>
 

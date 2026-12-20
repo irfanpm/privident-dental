@@ -138,7 +138,7 @@ export default function Installations() {
                 <p>Your clinic could be <em>next.</em></p>
                 <div className="ow-next-act">
                   <a className="btn btn-light" href={waLink("Hi Provident! I'm planning a dental clinic and would like to talk about the setup.")} target="_blank" rel="noopener"><WaIcon /> Talk to us</a>
-                  <a className="ow-link" href="/clinic-setup/">See packages <Arrow size={14} /></a>
+                  <a className="ow-link" href="/clinic-setup/">Plan your clinic <Arrow size={14} /></a>
                 </div>
               </div>
             </div>
