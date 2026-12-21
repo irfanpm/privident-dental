@@ -245,12 +245,14 @@ function show(which,btn,sku){
   highlightArea('',false);
   drawer.hidden=false;
   root.classList.add('is-open');
+  window.ClinicEmbed?.syncSize();
   adjust(); draw();
   if(area) tour.visit(Number(which),!!areas[prev]);
 }
 function dismiss(){
   view=null; product=null;
   root.classList.remove('is-open'); drawer.hidden=true;
+  window.ClinicEmbed?.syncSize();
   activeMarks().forEach(m=>m.removeAttribute('aria-pressed'));
   adjust(); origin?.focus({preventScroll:true});
 }

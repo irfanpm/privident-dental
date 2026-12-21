@@ -200,7 +200,7 @@
   .category-link svg{display:none}
 }
 @media(max-width:760px),(max-aspect-ratio:10/11){
-  .scene,.expanded .scene,.is-open:not(.touring) .scene{top:auto;width:min(96vw,75svh)}
+  .scene,.expanded .scene,.is-open:not(.touring) .scene{top:auto;width:min(96vw,calc(75 * var(--clinic-vh,1svh)))}
   .intro{top:auto}
   .category-rail{position:relative;inset:auto;width:100%;flex:none;order:4;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:14px}
   .category-link{padding:9px 7px;min-height:53px;justify-content:flex-start}

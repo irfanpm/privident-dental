@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type Lenis from "lenis";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export default function Story() {
   const section = useRef<HTMLElement>(null);
@@ -19,12 +20,18 @@ export default function Story() {
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow || event.data?.source !== "provident-clinic") return;
       const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
       if (event.data.type === "scroll" && Number.isFinite(event.data.delta)) {
-        const delta = Math.max(-600, Math.min(600, event.data.delta));
-        if (lenis) lenis.scrollTo(window.scrollY + delta, { immediate: true });
+        const limit = window.innerHeight * 3;
+        const delta = Math.max(-limit, Math.min(limit, event.data.delta));
+        if (lenis && event.data.input !== "touch") {
+          // Match Lenis's own wheel handling, including accumulated wheel deltas.
+          lenis.scrollTo(lenis.targetScroll + delta, { programmatic: false, lerp: lenis.options.lerp, duration: lenis.options.duration, easing: lenis.options.easing });
+        } else if (lenis) lenis.scrollTo(window.scrollY + delta, { immediate: true });
         else window.scrollBy(0, delta);
+      } else if (event.data.type === "layout") {
+        ScrollTrigger.refresh(true);
       } else if (event.data.type === "focus") {
         const top = el.getBoundingClientRect().top;
-        if (Math.abs(top) > 15 && Math.abs(top) < window.innerHeight) {
+        if (Math.abs(top) > 15 && top < window.innerHeight && el.getBoundingClientRect().bottom > 0) {
           if (lenis) lenis.scrollTo(el, { immediate: true });
           else el.scrollIntoView({ block: "start" });
         }
@@ -40,7 +47,7 @@ export default function Story() {
 
   return (
     <section id="story" ref={section} className="clinic-story" aria-label="Explore our dental equipment">
-      <iframe ref={frame} title="Explore the Provident clinic and dental equipment" src="/clinic-showroom/?embedded=1&v=24" loading="lazy" />
+      <iframe ref={frame} title="Explore the Provident clinic and dental equipment" src="/clinic-showroom/?embedded=1&v=25" loading="lazy" />
     </section>
   );
 }

@@ -152,7 +152,7 @@ li svg{color:var(--teal)}
 }
 @media(max-width:760px),(max-aspect-ratio:10/11){
   :root{--margin:6vw}
-  .canvas{height:auto;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4svh var(--margin);gap:20px;background:radial-gradient(ellipse at 50% 66%,#fff 15%,#f7f9f6 64%,#edf5ef 100%)}
+  .canvas{height:auto;min-height:calc(100 * var(--clinic-vh,1svh));display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(4 * var(--clinic-vh,1svh)) var(--margin);gap:20px;background:radial-gradient(ellipse at 50% 66%,#fff 15%,#f7f9f6 64%,#edf5ef 100%)}
   .bar,.intro,.scene,.tools{position:relative;inset:auto;transform:none}
   .bar{width:100%}
   .kicker{gap:9px}
@@ -163,10 +163,10 @@ li svg{color:var(--teal)}
   .shortlist b{height:21px;width:21px;font-size:11px}
   .shortlist svg{width:15px}
   .intro{width:100%;display:contents}
-  h1{font-size:min(12vw,10.8svh);text-align:center;line-height:1.03;letter-spacing:-.055em;padding-top:1.1svh}
+  h1{font-size:min(12vw,calc(10.8 * var(--clinic-vh,1svh)));text-align:center;line-height:1.03;letter-spacing:-.055em;padding-top:calc(1.1 * var(--clinic-vh,1svh))}
   h1 br{display:none}
   .intro p{margin:-8px 0 0;font-size:clamp(14px,3.7vw,18px);width:94%;max-width:34ch;text-align:center;line-height:1.45}
-  .scene,.expanded .scene,.is-open:not(.touring) .scene{width:min(96vw,75svh);inset:auto;margin:1.5svh 0;flex:none}
+  .scene,.expanded .scene,.is-open:not(.touring) .scene{width:min(96vw,calc(75 * var(--clinic-vh,1svh)));inset:auto;margin:calc(1.5 * var(--clinic-vh,1svh)) 0;flex:none}
   .scene{order:3}
 
   .swatches button{width:44px}
@@ -192,8 +192,8 @@ li svg{color:var(--teal)}
   .desc small{font-size:12px}
 }
 @media(max-width:520px){
-  .canvas{gap:16px;padding:3.5svh var(--margin) 4svh}
-  h1{font-size:min(19.8vw,10.6svh);line-height:.93}
+  .canvas{gap:16px;padding:calc(3.5 * var(--clinic-vh,1svh)) var(--margin) calc(4 * var(--clinic-vh,1svh))}
+  h1{font-size:min(19.8vw,calc(10.6 * var(--clinic-vh,1svh)));line-height:.93}
   h1 br{display:initial}
   .scene,.expanded .scene,.is-open:not(.touring) .scene{width:97vw}
   .label,.is-open .label{font-size:clamp(10px,2.8vw,13px);padding:4px 8px 4px 4px;gap:4px}
@@ -221,6 +221,12 @@ li svg{color:var(--teal)}
   .scene{margin:3px 0}
   .intro .primary{height:45px}
 }
+/* A tall iframe must not switch a short phone to the taller overview layout. */
+.embedded-short .canvas{gap:10px;padding-block:15px}
+.embedded-short h1{font-size:14vw;padding:0;line-height:1}
+.embedded-short .intro p{font-size:13px;margin:0}
+.embedded-short .scene{margin:3px 0}
+.embedded-short .intro .primary{height:45px}
 @media(max-height:650px) and (min-width:761px) and (min-aspect-ratio:10/11){
   .intro p{margin-block:15px}
   h1{font-size:min(7.4vw,11svh)}
