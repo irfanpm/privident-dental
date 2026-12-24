@@ -1,6 +1,7 @@
-@font-face{font-family:G;src:url(body.woff2);font-weight:100 900}
-@font-face{font-family:T;src:url(head.woff2);font-weight:100 900}
-@font-face{font-family:I;src:url(serif.woff2);font-style:italic}
+/* fonts: the main site's copies first (already cached from the parent page), local copies as fallback */
+@font-face{font-family:G;src:url(/_next/static/media/geist-latin-wght-normal.20f3xrkj613ah.woff2) format("woff2"),url(body.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:T;src:url(/_next/static/media/inter-tight-latin-wght-normal.1_fsb17gxmapx.woff2) format("woff2"),url(head.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:I;src:url(/_next/static/media/instrument-serif-latin-400-italic.1bk2-9tco4m7m.woff2) format("woff2"),url(serif.woff2) format("woff2");font-style:italic}
 :root{--ink:#0b302a;--teal:#0c6c5a;--rule:1px solid #103e321f;--ease:cubic-bezier(.21,.83,.19,1);--margin:5.3vw;--pane:clamp(420px,37vw,660px)}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,ul{margin:0}

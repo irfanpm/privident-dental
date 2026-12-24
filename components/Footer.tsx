@@ -46,15 +46,15 @@ export default function Footer() {
             </div>
           </div>
           <nav aria-label="Footer">
-            <h5>Explore</h5><a href="/">Home</a>
+            <h2 className="fo-h">Explore</h2><a href="/">Home</a>
             {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           </nav>
-          <div>
-            <h5>Products</h5>
+          <div className="fo-prod">
+            <h2 className="fo-h">Products</h2>
             {CATEGORIES.map((c) => <a key={c.id} href={`/products/?category=${c.id}`}>{c.name}</a>)}
           </div>
           <div>
-            <h5>Contact</h5>
+            <h2 className="fo-h">Contact</h2>
             <a href={`tel:${SITE.phoneRaw}`}>{SITE.phone}</a>
             <a href={`tel:${SITE.phone2Raw}`}>{SITE.phone2}</a>
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>

@@ -11,6 +11,7 @@ export default function Nav() {
   const [hide, setHide] = useState(false);
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
+  const leaving = useRef(false);
   const path = usePathname();
   const current = (href: string) => path.replace(/\/$/, "") === href.replace(/\/$/, "") ? "page" as const : undefined;
 
@@ -21,6 +22,9 @@ export default function Nav() {
       setHide(y > last && y > 300);
       last = y;
     };
+    // the phone's back button closes the menu instead of leaving the page
+    const onPop = () => { if (menu.current?.open) menu.current.close(); };
+    window.addEventListener("popstate", onPop);
     const desktop = window.matchMedia("(min-width: 1021px)");
     const resize = () => { if (desktop.matches) menu.current?.close(); };
     desktop.addEventListener("change", resize);
@@ -28,6 +32,7 @@ export default function Nav() {
     return () => {
       desktop.removeEventListener("change", resize);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("popstate", onPop);
     };
   }, []);
 
@@ -45,14 +50,32 @@ export default function Nav() {
             <a className="nav-call" href={`tel:${SITE.phoneRaw}`}><Phone /> {SITE.phone}</a>
             <a className="btn btn-primary" href={quote} target="_blank" rel="noopener">Request a Quote</a>
             <button className="nav-burger" aria-label="Open menu" aria-expanded={open} aria-controls="site-menu"
-              onClick={() => { menu.current?.showModal(); setOpen(true); }}>
+              onClick={() => {
+                menu.current?.showModal(); setOpen(true);
+                history.pushState({ ...(history.state ?? {}), menu: true }, "");
+              }}>
               <span aria-hidden="true" />
             </button>
           </div>
         </div>
       </header>
       <dialog id="site-menu" className="site-menu" ref={menu} data-lenis-prevent aria-label="Site navigation"
-        onClose={() => setOpen(false)} onClick={e => { if ((e.target as Element).closest("a")) menu.current?.close(); }}>
+        onClose={() => {
+          setOpen(false);
+          if (!leaving.current && (history.state as { menu?: boolean } | null)?.menu) history.back();
+        }}
+        onClick={e => {
+          const a = (e.target as Element).closest("a");
+          if (!a) return;
+          // a page link replaces the menu's history entry, so back from the new page comes straight here
+          if (!a.target && a.origin === location.origin && !a.hash) {
+            e.preventDefault();
+            if (a.pathname !== location.pathname) { leaving.current = true; location.replace(a.href); }
+            else menu.current?.close();
+            return;
+          }
+          menu.current?.close();
+        }}>
         <div className="menu-body">
           <div className="menu-top">
             <a href="/" aria-label="Provident home"><img src="/img/logo-white.webp" width="134" height="40" alt="Provident" /></a>
