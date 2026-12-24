@@ -7,6 +7,7 @@ import { SPARE_GROUPS } from "@/lib/spare-parts";
 import { waLink, SITE } from "@/lib/site";
 import Words from "./Words";
 import { Arrow, WaIcon, Phone } from "./icons";
+import { cardImages } from "@/lib/card-images";
 import { SHOTS } from "@/lib/shots";
 import SpareParts from "./SpareParts";
 import SparePhoto from "./SparePhoto";
@@ -107,7 +108,7 @@ export default function Catalog() {
         .fromTo(q$(".ap-head .tr-kicker"), { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.8 })
         .to(q$(".ap-head .wi"), { yPercent: 0, duration: 1.1, stagger: 0.05, ease: "expo.out" }, 0.1)
         .fromTo(q$(".ap-left > p, .ap-search, .ap-all"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.08 }, 0.35)
-        .fromTo(q$(".ap-tile"), { opacity: 0, y: 40, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, stagger: 0.06, ease: "expo.out" }, 0.2);
+        .fromTo(q$(".ap-tile"), { opacity: 0, y: 40, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, stagger: { amount: 0.12 }, ease: "expo.out" }, 0.2);
     }, el);
     return () => ctx.revert();
   }, []);
@@ -180,8 +181,10 @@ export default function Catalog() {
 
   useEffect(() => {
     if (!open) return;
-    gsap.fromTo(sheet.current!.querySelectorAll(".ap-card"), { opacity: 0, y: 24 },
-      { opacity: 1, y: 0, duration: 0.6, stagger: 0.025, ease: "expo.out", overwrite: true });
+    if (q || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = Array.from(sheet.current!.querySelectorAll(".ap-card")).slice(0, 6);
+    const reveal = gsap.fromTo(cards, { opacity: 0.75, y: 6 }, { opacity: 1, y: 0, duration: 0.2, stagger: 0.015, clearProps: "opacity,transform" });
+    return () => { reveal.revert(); };
   }, [open, cat, q, group]);
 
   return (<>
@@ -212,7 +215,7 @@ export default function Catalog() {
                 <button type="button" className={`ap-tile${c.id === "spares" ? " ap-spare-tile" : ""}`} style={{ ["--tone" as string]: c.tone }} onClick={() => openSheet(c.id)}>
                   <span className="ap-n">{String(i + 1).padStart(2, "0")}</span>
                   <span className="ap-thumbs" aria-hidden="true">
-                    {c.id === "spares" ? <img className="ap-spare-thumb" src="/img/spare-parts-hero.webp" alt="" loading="lazy" /> : items.map((p) => <ProductPhoto key={p.id} id={p.id} src={`/thumb/${p.id}.webp`} alt="" />)}
+                    {c.id === "spares" ? <img className="ap-spare-thumb" src="/img/spare-parts-hero.webp" alt="" loading="lazy" /> : items.map((p) => <ProductPhoto key={p.id} id={p.id} src={`/thumb/${p.id}.webp`} loading={i < 4 ? "eager" : "lazy"} alt="" />)}
                   </span>
                   <b>{c.name}</b>
                   <small>{count(c.id)} products <Arrow size={12} /></small>
@@ -253,11 +256,11 @@ export default function Catalog() {
             {open && cat === "spares" && <div className="ap-spare-intro"><div><h3>Find the right replacement.</h3><p>Choose a part type or search by name. Confirm fit and availability with our team before ordering.</p></div><img src="/img/spare-parts-hero.webp" alt="Illustrative spare parts collection" /></div>}
             {open && (list.length ? (
               <div className="ap-list">
-                {list.map((p) => (
+                {list.map((p, index) => (
                   <button key={p.id} type="button" className={`ap-card${p.cat === "spares" ? " ap-part-card" : ""}`} onClick={() => openItem(p.id)} aria-label={`${p.name}, view details`}>
                     <span className={`ap-img${SHOTS[p.id] && p.cat !== "spares" ? " is-photo" : ""}`}>{p.cat === "spares" ? <SparePhoto id={p.id} alt={p.name} /> : SHOTS[p.id]?.clinic
-                      ? <ProductPhoto key={SHOTS[p.id].clinic} id={p.id} src={SHOTS[p.id].clinic!} alt={`${p.name} in a dental clinic`} style={{ objectPosition: SHOTS[p.id].pos }} />
-                      : <ProductPhoto key={p.id} id={p.id} src={SHOTS[p.id]?.studio ?? `/p-square/${p.id}.webp`} alt={p.name} />}{p.cat !== "spares" && (p.illustrative || SHOTS[p.id]?.aiPreview) && <span className="ap-ai-label">{p.illustrative ? "Illustrative image" : "AI preview"}</span>}</span>
+                      ? <ProductPhoto loading={index < 4 ? "eager" : "lazy"} key={SHOTS[p.id].clinic} id={p.id} src={cardImages[p.id] ?? SHOTS[p.id].clinic!} alt={`${p.name} in a dental clinic`} style={{ objectPosition: SHOTS[p.id].pos }} />
+                      : <ProductPhoto loading={index < 4 ? "eager" : "lazy"} key={p.id} id={p.id} src={cardImages[p.id] ?? SHOTS[p.id]?.studio ?? `/p-square/${p.id}.webp`} alt={p.name} />}{p.cat !== "spares" && (p.illustrative || SHOTS[p.id]?.aiPreview) && <span className="ap-ai-label">{p.illustrative ? "Illustrative image" : "AI preview"}</span>}</span>
                     <span className="ap-tag">{p.cat === "spares" ? p.group : catName(p.cat)}</span>
                     <b>{p.name}</b>
                     <small>{p.features.slice(0, 2).join(" · ")}</small>
@@ -339,7 +342,7 @@ function ProductDetail({ id, shot, setShot, onBack, onPick }: { id: string | nul
                 <div>
                   {related.map((r) => (
                     <a key={r.id} href={`?category=${r.cat}&product=${r.id}`} onClick={(e) => { e.preventDefault(); onPick(r.id); }}>
-                      <ProductPhoto id={r.id} src={SHOTS[r.id]?.clinic ?? SHOTS[r.id]?.studio ?? `/p-square/${r.id}.webp`} alt="" style={{ objectPosition: SHOTS[r.id]?.pos }} />
+                      <ProductPhoto id={r.id} src={cardImages[r.id] ?? SHOTS[r.id]?.clinic ?? SHOTS[r.id]?.studio ?? `/p-square/${r.id}.webp`} alt="" style={{ objectPosition: SHOTS[r.id]?.pos }} />
                       <span>{r.name}</span>
                     </a>
                   ))}

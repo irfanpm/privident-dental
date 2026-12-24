@@ -51,20 +51,7 @@ if (window.parent !== window) {
     const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
     e.preventDefault();send("scroll",delta,"wheel");
   },{passive:false});
-  let last;
-  // Screen coordinates stay stable as the parent scrolls beneath the finger.
-  // Iframe-relative clientY changes when the iframe moves, causing alternating
-  // positive and negative deltas on a continuous upward swipe.
-  addEventListener("touchstart",e=>{const t=e.touches[0];last=[t.screenX,t.screenY]},{passive:true});
-  addEventListener("touchmove",e=>{
-    if(e.touches.length!==1||!last)return;
-    const t=e.touches[0],dx=last[0]-t.screenX,dy=last[1]-t.screenY;
-    last=[t.screenX,t.screenY];
-    if(!e.cancelable || Math.abs(dy)<=Math.abs(dx)||canScroll(e.target,dy))return;
-    e.preventDefault(); send("scroll",dy,"touch");
-  },{passive:false});
-  addEventListener("touchend",()=>{last=null},{passive:true});
-  addEventListener("touchcancel",()=>{last=null},{passive:true});
+  // Leave touch panning to the browser so swipes retain inertia across the iframe.
   let opened=false;
   new MutationObserver(()=>{
     const next=canvas.classList.contains("is-open");

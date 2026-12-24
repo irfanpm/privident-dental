@@ -22,10 +22,10 @@ export default function Story() {
       if (event.data.type === "scroll" && Number.isFinite(event.data.delta)) {
         const limit = window.innerHeight * 3;
         const delta = Math.max(-limit, Math.min(limit, event.data.delta));
-        if (lenis && event.data.input !== "touch") {
+        if (lenis) {
           // Match Lenis's own wheel handling, including accumulated wheel deltas.
           lenis.scrollTo(lenis.targetScroll + delta, { programmatic: false, lerp: lenis.options.lerp, duration: lenis.options.duration, easing: lenis.options.easing });
-        } else if (lenis) lenis.scrollTo(window.scrollY + delta, { immediate: true });
+        }
         else window.scrollBy(0, delta);
       } else if (event.data.type === "layout") {
         ScrollTrigger.refresh(true);
@@ -47,7 +47,7 @@ export default function Story() {
 
   return (
     <section id="story" ref={section} className="clinic-story" aria-label="Explore our dental equipment">
-      <iframe ref={frame} title="Explore the Provident clinic and dental equipment" src="/clinic-showroom/?embedded=1&v=25" loading="lazy" />
+      <iframe ref={frame} title="Explore the Provident clinic and dental equipment" src="/clinic-showroom/?embedded=1&v=26" loading="lazy" />
     </section>
   );
 }
