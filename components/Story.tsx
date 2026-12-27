@@ -56,7 +56,7 @@ export default function Story() {
 
   return (
     <section id="story" ref={section} className="clinic-story" aria-label="Explore our dental equipment">
-      <iframe ref={frame} title="Explore the Provident clinic and dental equipment" src={near ? "/clinic-showroom/?embedded=1&v=26" : undefined} loading="lazy" />
+      <iframe ref={frame} title="Explore the Provident clinic and dental equipment" src={near ? "/clinic-showroom/?embedded=1&v=27" : undefined} loading="lazy" />
     </section>
   );
 }

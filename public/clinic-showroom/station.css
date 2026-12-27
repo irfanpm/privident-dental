@@ -285,7 +285,17 @@
 @media(max-width:760px),(max-aspect-ratio:10/11){.touring .model-info[data-category="stools"]{gap:10px}}
 
 /* Manufacturer reference photos for new chair models. */
-.photos .official-shot{background:#fafafa}
+.photos .official-shot{
+  isolation:isolate;
+  background:radial-gradient(ellipse 43% 5% at 50% 88%,#234c4026,transparent),
+    radial-gradient(ellipse at 50% 38%,#fff 8%,#eff6f2 57%,#ccded5);
+}
+.photos .official-shot:is([data-sku^="chair-"],[data-sku="light-4-lens"],[data-sku="light-10-lens"]) img,
+[data-model] img:is([src*="chair-wave"],[src*="chair-mookambika"]){mix-blend-mode:multiply}
+.photos .official-shot:not([data-sku^="chair-"],[data-sku="light-4-lens"],[data-sku="light-10-lens"]) img{
+  width:auto;height:auto;max-width:90%;max-height:78%;inset:0;margin:auto;
+  border-radius:18px;box-shadow:0 12px 32px #143f3321,0 0 0 4px #ffffffbf;
+}
 .photos .official-shot img{width:92%;height:82%;inset:9% 4%;object-fit:contain}
 .caption .official-caption{color:#285e51;text-shadow:none;background:#f4faf6;border:1px solid #c5d8ce;border-radius:999px;padding:6px 10px}
 
