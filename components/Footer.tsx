@@ -51,7 +51,7 @@ export default function Footer() {
           </nav>
           <div className="fo-prod">
             <h2 className="fo-h">Products</h2>
-            {CATEGORIES.map((c) => <a key={c.id} href={`/products/?category=${c.id}`}>{c.name}</a>)}
+            {CATEGORIES.map((c) => <a key={c.id} href={`/products/${c.id}/`}>{c.name}</a>)}
           </div>
           <div>
             <h2 className="fo-h">Contact</h2>

@@ -10,6 +10,8 @@ import Floating from "@/components/Floating";
 
 import Installations from "@/components/Installations";
 import { Enquiry } from "@/components/HomeExtras";
+import HomeSeo from "@/components/HomeSeo";
+import Reviews from "@/components/Reviews";
 
 export default function Home() {
   return (
@@ -17,12 +19,15 @@ export default function Home() {
       <Motion />
       <Nav />
       <main>
+        <h1 className="hy-title">Provident Dental Equipments: dental equipment and dental products supplier, clinic setup and service in Alappuzha, Kerala</h1>
         <ScrollFilm />
         <Trust />
         <Story />
         <Planner />
         <Installations />
+        <Reviews />
         <Service preview />
+        <HomeSeo />
         <Enquiry />
       </main>
       <Footer />

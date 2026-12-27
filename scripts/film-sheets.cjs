@@ -13,9 +13,9 @@ async function make(mode, width, height, cols, first, size, name, quality) {
 }
 (async()=>{
   for(const mode of ["d","m"]){
-    const [w,h,lw,lh] = mode==="d" ? [1152,648,384,216] : [600,800,240,320];
+    const [w,h,lw,lh] = mode==="d" ? [1280,720,384,216] : [600,800,240,320];
     await make(mode,lw,lh,7,0,count,"film-preview.webp",75);
-    for(let g=0;g<count/group;g++) await make(mode,w,h,3,g*group,group,"film-sheet-"+g+".webp",85);
+    for(let g=0;g<count/group;g++) await make(mode,w,h,3,g*group,group,"film-sheet-"+g+".webp",84);
     const files=(await fs.readdir(path.join(root,mode))).filter(x=>x.startsWith("film-"));
     console.log(mode,await Promise.all(files.map(async x=>[x,(await fs.stat(path.join(root,mode,x))).size])));
   }

@@ -30,7 +30,7 @@ export default function ScrollFilm() {
     // A small, complete film gives every scroll position a frame on a slow network.
     // Full-resolution sheets are decoded only around the playhead.
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cellW = portrait ? 600 : 1152, cellH = portrait ? 800 : 648;
+    const cellW = portrait ? 600 : 1280, cellH = portrait ? 800 : 720;
     const smallW = portrait ? 240 : 384, smallH = portrait ? 320 : 216;
     const groupSize = 12, groupCount = FILM.count / groupSize;
     type Sheet = ImageBitmap | HTMLImageElement;
@@ -93,39 +93,40 @@ export default function ScrollFilm() {
     }
     function draw() {
       raf = 0;
-      if (disposed || !paint || (Math.abs(currentFrame - drawn) < .075 && drawnVersion === version)) return;
-      const lo = Math.floor(currentFrame), hi = Math.min(FILM.count - 1, lo + 1);
-      const fraction = reduce ? 0 : currentFrame - lo;
-      let a = cell(lo, false), b = cell(hi, false);
-      if (!a || (fraction > .025 && !b)) {
-        if (preview) { a = cell(lo, true); b = cell(hi, true); }
-        else if (!a) {
-          // Hold the last rendered image until the correct frames arrive.
-          return;
-        }
-      }
+      // one sharp frame at a time: blending neighbours left the moving parts ghosted and soft
+      const index = Math.round(currentFrame);
+      if (disposed || !paint || (index === drawn && drawnVersion === version)) return;
+      let a = cell(index, false);
+      // full-resolution sheet not decoded yet: show the small film, or hold the last picture
+      if (!a) a = preview ? cell(index, true) : null;
       if (!a) return;
       const { x, y, w, h, bg, top, bottom } = paint;
       if (bg) { ctx2d.fillStyle = bg; ctx2d.fillRect(0, 0, cv.width, cv.height); }
-      ctx2d.globalAlpha = 1;
+      ctx2d.imageSmoothingEnabled = true;
+      ctx2d.imageSmoothingQuality = "high";
       ctx2d.drawImage(a.sheet, a.x, a.y, a.w, a.h, x, y, w, h);
-      if (b && hi !== lo && fraction > .025) {
-        ctx2d.globalAlpha = fraction;
-        ctx2d.drawImage(b.sheet, b.x, b.y, b.w, b.h, x, y, w, h);
-        ctx2d.globalAlpha = 1;
-      }
       if (top && bottom) {
         const f = h * .12;
         ctx2d.fillStyle = top; ctx2d.fillRect(0, y - 1, cv.width, f + 1);
         ctx2d.fillStyle = bottom; ctx2d.fillRect(0, y + h - f, cv.width, f + 1);
       }
-      drawn = currentFrame;
+      drawn = index;
       drawnVersion = version;
     }
     function scheduleDraw() {
       if (!raf && !disposed) raf = requestAnimationFrame(draw);
     }
 
+    // Warm the browser cache with every sheet, one after another, so scrolling ahead decodes from
+    // cache instead of waiting on the network (the blurry small film then rarely shows).
+    let prefetched = false;
+    async function prefetchAll() {
+      if (prefetched) return; prefetched = true;
+      for (let g = 0; g < groupCount && !disposed; g++) {
+        try { await (await fetch(base + "film-sheet-" + g + ".webp", { signal: controller.signal, priority: "low" })).blob(); }
+        catch { return; }
+      }
+    }
     let previewStarted = false;
     function pump() {
       if (disposed || !active) return;
@@ -134,6 +135,7 @@ export default function ScrollFilm() {
         loadSheet("film-preview.webp").then(sheet => {
           if (disposed) { release(sheet); return; }
           preview = sheet; version++; scheduleDraw();
+          prefetchAll();
         }).catch(() => {});
       }
       const group = Math.floor(currentFrame / groupSize);
@@ -248,7 +250,7 @@ export default function ScrollFilm() {
 
         <div className="sf-text sf-a">
           <div className="sf-kicker"><b>01</b><i />Provident Dental Equipments</div>
-          <h1><Words text="Every part, | *engineered* to fit." /></h1>
+          <h2><Words text="Every part, | *engineered* to fit." /></h2>
         </div>
 
         <div className="sf-text sf-b">

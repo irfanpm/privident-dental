@@ -1,0 +1,256 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/about-us",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/about-us/",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "destination": "/service/",
+      "permanent": true
+    },
+    {
+      "source": "/services/",
+      "destination": "/service/",
+      "permanent": true
+    },
+    {
+      "source": "/services/equipment-supply",
+      "destination": "/products/",
+      "permanent": true
+    },
+    {
+      "source": "/services/equipment-supply/",
+      "destination": "/products/",
+      "permanent": true
+    },
+    {
+      "source": "/services/complete-dental-clinic-setup",
+      "destination": "/clinic-setup/",
+      "permanent": true
+    },
+    {
+      "source": "/services/complete-dental-clinic-setup/",
+      "destination": "/clinic-setup/",
+      "permanent": true
+    },
+    {
+      "source": "/services/complete-clinic-setup",
+      "destination": "/clinic-setup/",
+      "permanent": true
+    },
+    {
+      "source": "/services/complete-clinic-setup/",
+      "destination": "/clinic-setup/",
+      "permanent": true
+    },
+    {
+      "source": "/services/consultation-practice-planning",
+      "destination": "/clinic-setup/",
+      "permanent": true
+    },
+    {
+      "source": "/services/consultation-practice-planning/",
+      "destination": "/clinic-setup/",
+      "permanent": true
+    },
+    {
+      "source": "/services/professional-installation-training",
+      "destination": "/clinic-setup/",
+      "permanent": true
+    },
+    {
+      "source": "/services/professional-installation-training/",
+      "destination": "/clinic-setup/",
+      "permanent": true
+    },
+    {
+      "source": "/services/equipment-service",
+      "destination": "/service/",
+      "permanent": true
+    },
+    {
+      "source": "/services/equipment-service/",
+      "destination": "/service/",
+      "permanent": true
+    },
+    {
+      "source": "/services/maintenance-after-sales-support",
+      "destination": "/service/",
+      "permanent": true
+    },
+    {
+      "source": "/services/maintenance-after-sales-support/",
+      "destination": "/service/",
+      "permanent": true
+    },
+    {
+      "source": "/services/equipment-upgrades-modernization",
+      "destination": "/service/",
+      "permanent": true
+    },
+    {
+      "source": "/services/equipment-upgrades-modernization/",
+      "destination": "/service/",
+      "permanent": true
+    },
+    {
+      "source": "/services/warranty-repair-services",
+      "destination": "/service/",
+      "permanent": true
+    },
+    {
+      "source": "/services/warranty-repair-services/",
+      "destination": "/service/",
+      "permanent": true
+    },
+    {
+      "source": "/our-products",
+      "destination": "/products/",
+      "permanent": true
+    },
+    {
+      "source": "/our-products/",
+      "destination": "/products/",
+      "permanent": true
+    },
+    {
+      "source": "/our-products/advanced-dental-chairs",
+      "destination": "/products/chairs/",
+      "permanent": true
+    },
+    {
+      "source": "/our-products/advanced-dental-chairs/",
+      "destination": "/products/chairs/",
+      "permanent": true
+    },
+    {
+      "source": "/products/advanced-dental-chairs",
+      "destination": "/products/chairs/",
+      "permanent": true
+    },
+    {
+      "source": "/products/advanced-dental-chairs/",
+      "destination": "/products/chairs/",
+      "permanent": true
+    },
+    {
+      "source": "/products/digital-imaging-systems",
+      "destination": "/products/imaging/",
+      "permanent": true
+    },
+    {
+      "source": "/products/digital-imaging-systems/",
+      "destination": "/products/imaging/",
+      "permanent": true
+    },
+    {
+      "source": "/products/sterilization-solutions",
+      "destination": "/products/sterilization/",
+      "permanent": true
+    },
+    {
+      "source": "/products/sterilization-solutions/",
+      "destination": "/products/sterilization/",
+      "permanent": true
+    },
+    {
+      "source": "/products/high-performance-handpieces",
+      "destination": "/products/handpieces/",
+      "permanent": true
+    },
+    {
+      "source": "/products/high-performance-handpieces/",
+      "destination": "/products/handpieces/",
+      "permanent": true
+    },
+    {
+      "source": "/products/surgical-instruments",
+      "destination": "/products/surgery/",
+      "permanent": true
+    },
+    {
+      "source": "/products/surgical-instruments/",
+      "destination": "/products/surgery/",
+      "permanent": true
+    },
+    {
+      "source": "/products/dental-consumables",
+      "destination": "/products/",
+      "permanent": true
+    },
+    {
+      "source": "/products/dental-consumables/",
+      "destination": "/products/",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us/",
+      "destination": "/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/faqs",
+      "destination": "/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/faqs/",
+      "destination": "/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/our-gallery",
+      "destination": "/our-work/",
+      "permanent": true
+    },
+    {
+      "source": "/our-gallery/",
+      "destination": "/our-work/",
+      "permanent": true
+    },
+    {
+      "source": "/gallery",
+      "destination": "/our-work/",
+      "permanent": true
+    },
+    {
+      "source": "/gallery/",
+      "destination": "/our-work/",
+      "permanent": true
+    },
+    {
+      "source": "/testimonials",
+      "destination": "/our-work/",
+      "permanent": true
+    },
+    {
+      "source": "/testimonials/",
+      "destination": "/our-work/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(film|thumb|p|p-clinic|p-square|p-studio|spotlight|inst|brands|img)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    }
+  ]
+}

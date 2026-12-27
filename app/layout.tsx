@@ -4,30 +4,43 @@ import "@fontsource-variable/geist";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined);
+import JsonLd from "@/components/JsonLd";
+import { SITE_URL, OG_IMAGE, businessLd, websiteLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
-  title: "Provident Dental Equipments | Dental Chairs, Clinic Setup & Service in India",
-  description:
-    "Provident Dental Equipments, Alappuzha — dental chairs, autoclaves, X-ray & imaging, handpieces, complete dental clinic setup, installation, training and AMC service for clinics across India, based in Alappuzha, Kerala.",
-  keywords: ["dental equipment Kerala", "dental chair Alappuzha", "dental clinic setup Kerala", "dental clinic setup India", "dental equipment supplier India", "autoclave", "dental X-ray"],
-  openGraph: {
-    title: "Provident Dental Equipments — Provident for future",
-    description: "Dental equipment, clinic setup, training and service support for clinics across India.",
-    ...(siteUrl ? {images: ["/img/clinic-after.webp"]} : {}),
-    type: "website",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Dental Equipment & Products Supplier in Kerala | Provident",
+    template: "%s",
   },
-  icons: { icon: "/img/favicon.png" },
+  description:
+    "Dental chairs, X-ray & RVG, autoclaves, handpieces and spare parts, plus complete clinic setup, installation and AMC service. Provident, Alappuzha, Kerala.",
+  applicationName: "Provident Dental Equipments",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: "Provident Dental Equipments",
+    url: "/",
+    title: "Provident Dental Equipments | Dental equipment & clinic setup in Kerala",
+    description: "Dental equipment, complete clinic setup, installation, training and service support from Alappuzha, Kerala.",
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Provident Dental Equipments, Alappuzha, Kerala" }],
+  },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE] },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  formatDetection: { telephone: false, address: false, email: false },
+  icons: { icon: "/img/favicon.png", apple: "/img/favicon.png" },
 };
 
 export const viewport: Viewport = { themeColor: "#146f60" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en-IN">
+      <body>
+        <JsonLd data={[businessLd, websiteLd]} />
+        {children}
+      </body>
     </html>
   );
 }
