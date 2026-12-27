@@ -14,62 +14,41 @@ const G = () => (
 );
 const initial = (n: string) => n.replace(/^Dr\.?\s*/i, "").charAt(0);
 
-function Card({ r, hidden }: { r: (typeof REVIEWS)[number]; hidden?: boolean }) {
-  return (
-    <li className="rv-card" aria-hidden={hidden || undefined}>
-      <div className="rv-card-top"><Stars size={13} /><G /></div>
-      <blockquote>“{r.text}”</blockquote>
-      <p className="rv-who">
-        <span className="rv-av" aria-hidden="true">{initial(r.name)}</span>
-        <span><b>{r.name}</b><small>{r.tag ?? "Google review"}</small></span>
-      </p>
-    </li>
-  );
-}
-
-/** Real Google reviews: one featured quote and two drifting rows. Links to the listing to read them all. */
+/** Real Google reviews on a light background, as cards. Links to the listing to read them all. */
 export default function Reviews() {
-  const [featured, ...rest] = REVIEWS;
-  const half = Math.ceil(rest.length / 2);
-  const rows = [rest.slice(0, half), rest.slice(half)];
   return (
     <section className="rv-sec" aria-labelledby="rv-title">
-      <div className="rv-glow" aria-hidden="true" />
       <div className="wrap">
         <div className="rv-head">
           <div>
-            <div className="tr-kicker rv-kicker"><i />What dentists say</div>
+            <div className="tr-kicker"><i />What dentists say</div>
             <h2 id="rv-title"><Words text="Trusted by clinics | *across Kerala.*" /></h2>
           </div>
           <a className="rv-score" href={GOOGLE_LISTING} target="_blank" rel="noopener" aria-label={`Rated ${RATING.value} out of 5 from ${RATING.count} Google reviews. Read all on Google`}>
             <G />
             <b>{RATING.value.toFixed(1)}</b>
             <span><Stars /><small>{RATING.count} Google reviews</small></span>
-            <em>Read all ↗</em>
           </a>
         </div>
 
-        <figure className="rv-feature">
-          <span className="rv-mark" aria-hidden="true">“</span>
-          <blockquote>{featured.text}</blockquote>
-          <figcaption>
-            <span className="rv-av rv-av-lg" aria-hidden="true">{initial(featured.name)}</span>
-            <span><b>{featured.name}</b><small>{featured.tag}</small></span>
-            <span className="rv-feature-src"><Stars size={13} /> Google review</span>
-          </figcaption>
-        </figure>
-      </div>
+        <ul className="rv-grid" role="list">
+          {REVIEWS.map((r) => (
+            <li key={r.name} className="rv-card">
+              <div className="rv-card-top"><Stars size={14} /><G /></div>
+              <blockquote>{r.text}</blockquote>
+              <p className="rv-who">
+                <span className="rv-av" aria-hidden="true">{initial(r.name)}</span>
+                <span><b>{r.name}</b><small>{r.tag ?? "Google review"}</small></span>
+              </p>
+            </li>
+          ))}
+        </ul>
 
-      <div className="rv-rows">
-        {rows.map((row, i) => (
-          <div key={i} className={`rv-row${i ? " rv-row-rev" : ""}`}>
-            <ul className="rv-track" role="list">
-              {/* each half must be wider than the screen, so short rows repeat before the loop copy */}
-              {(row.length < 5 ? [...row, ...row] : row).map((r, j) => <Card key={r.name + j} r={r} hidden={j >= row.length} />)}
-              {(row.length < 5 ? [...row, ...row] : row).map((r, j) => <Card key={r.name + "-loop" + j} r={r} hidden />)}
-            </ul>
-          </div>
-        ))}
+        <div className="rv-foot">
+          <a className="btn btn-ghost" href={GOOGLE_LISTING} target="_blank" rel="noopener">
+            Read all {RATING.count} reviews on Google <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
     </section>
   );
