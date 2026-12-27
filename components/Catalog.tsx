@@ -125,7 +125,7 @@ export default function Catalog() {
       document.getElementById("spare-parts")?.scrollIntoView({ block: "start" });
       if (okItem && PRODUCTS.find(p => p.id === product)?.cat === "spares") {
         history.replaceState({ ...(history.state ?? {}), apSheet: false, apItem: null }, "", "/products/#spare-parts");
-        openSheet("spares"); openItem(product!, "spares");
+        openSheet("spares", "", product!);
       }
     } else if (okCat || okItem) {
       /* a shared link: put a plain page entry underneath so back closes the sheet instead of leaving */
@@ -281,7 +281,8 @@ export default function Catalog() {
         </div>
       </div>
     </section>
-    <SpareParts onPick={id => { openSheet("spares"); openItem(id, "spares"); }} />
+    {/* a part opens straight into its detail as one history step, so back returns to the spare-parts browser */}
+    <SpareParts onPick={id => openSheet("spares", "", id)} />
     </>
   );
 }

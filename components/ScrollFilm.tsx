@@ -120,17 +120,24 @@ export default function ScrollFilm() {
     // Warm the browser cache with every sheet, one after another, so scrolling ahead decodes from
     // cache instead of waiting on the network (the blurry small film then rarely shows).
     let prefetched = false;
+    // phones on data saver or a 2G connection only download the sheets they actually reach
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const lean = !!conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType ?? ""));
     async function prefetchAll() {
-      if (prefetched) return; prefetched = true;
+      if (prefetched || lean) return; prefetched = true;
       for (let g = 0; g < groupCount && !disposed; g++) {
         try { await (await fetch(base + "film-sheet-" + g + ".webp", { signal: controller.signal, priority: "low" })).blob(); }
         catch { return; }
       }
     }
     let previewStarted = false;
+    // Until the visitor scrolls, only the first sheet is needed: the poster already shows frame 1,
+    // so the small film and the background prefetch wait for the first scroll instead of competing with page load.
+    let moved = false;
     function pump() {
       if (disposed || !active) return;
-      if (!previewStarted) {
+      if (currentFrame > 0.5) moved = true;
+      if (!previewStarted && moved) {
         previewStarted = true;
         loadSheet("film-preview.webp").then(sheet => {
           if (disposed) { release(sheet); return; }
@@ -140,7 +147,7 @@ export default function ScrollFilm() {
       }
       const group = Math.floor(currentFrame / groupSize);
       // Keep the current and neighbouring sheets, preserving the exact picture on reversal.
-      const wanted = [group, group + 1, group - 1].filter(g => g >= 0 && g < groupCount);
+      const wanted = (moved ? [group, group + 1, group - 1] : [0]).filter(g => g >= 0 && g < groupCount);
       for (const [g, sheet] of sheets) {
         if (!wanted.includes(g)) { sheets.delete(g); release(sheet); }
       }
@@ -187,7 +194,7 @@ export default function ScrollFilm() {
         currentFrame = Math.min(1, p / 0.72) * (FILM.count - 1);
         scheduleDraw();
         const group = Math.floor(currentFrame / groupSize);
-        if (group !== lastGroup) { lastGroup = group; pump(); }
+        if (group !== lastGroup || (!moved && currentFrame > 0.5)) { lastGroup = group; pump(); }
         const marks = [0, .18, .58, .84];
         const index = p < marks[1] ? 0 : p < marks[2] ? 1 : p < marks[3] ? 2 : -1;
         rail.forEach((r, i) => {

@@ -1,12 +1,21 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type Lenis from "lenis";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export default function Story() {
   const section = useRef<HTMLElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  // The showroom is a full page of its own (scripts, images); load it only as the visitor approaches it.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = section.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "900px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
 
   useEffect(() => {
     const el = section.current;
@@ -47,7 +56,7 @@ export default function Story() {
 
   return (
     <section id="story" ref={section} className="clinic-story" aria-label="Explore our dental equipment">
-      <iframe ref={frame} title="Explore the Provident clinic and dental equipment" src="/clinic-showroom/?embedded=1&v=26" loading="lazy" />
+      <iframe ref={frame} title="Explore the Provident clinic and dental equipment" src={near ? "/clinic-showroom/?embedded=1&v=26" : undefined} loading="lazy" />
     </section>
   );
 }

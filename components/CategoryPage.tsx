@@ -46,7 +46,6 @@ export default function CategoryPage({ id }: { id: string }) {
                 <li key={p.id}>
                   <a className="pc-card" href={`/products/?category=${id}&product=${p.id}`}>
                     <span className="pc-img"><img src={thumbOf(p.id)} alt={p.name} loading="lazy" decoding="async" width={320} height={320} /></span>
-                    {p.brand && <span className="pc-brand">{p.brand}</span>}
                     <h3>{p.name}</h3>
                     <ul className="pc-feats">{p.features.slice(0, 3).map((f) => <li key={f}>{f}</li>)}</ul>
                     <span className="pc-more">View details <Arrow size={13} /></span>

@@ -1,9 +1,8 @@
-import { CATEGORIES, PRODUCTS } from "@/lib/products";
+import { CATEGORIES } from "@/lib/products";
 import { HOME_SEO } from "@/lib/seo-content";
 
 /** Plain, crawlable summary of the business with a link to every product category. */
 export default function HomeSeo() {
-  const brands = [...new Set(PRODUCTS.map((p) => p.brand).filter(Boolean))].sort() as string[];
   return (
     <section className="hs-sec" aria-labelledby="hs-title">
       <div className="wrap hs-grid">
@@ -17,8 +16,6 @@ export default function HomeSeo() {
           <nav className="hs-cats" aria-label="Product categories">
             {CATEGORIES.map((c) => <a key={c.id} href={`/products/${c.id}/`}>{c.name}</a>)}
           </nav>
-          <h3>Brands in our catalogue</h3>
-          <p className="hs-brands">{brands.join(" · ")}</p>
         </div>
       </div>
     </section>
